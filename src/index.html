@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV exports.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV/XLSX exports.">
 <title>Meta Ads Auditor | Local advertising audit</title>
 <style>
 /* CSS */
@@ -14,7 +15,7 @@
 <div class="intro"><div><h1 data-i="overview"></h1><div class="meta"><span id="dataBadge"></span><span id="scope"></span></div></div>
 <div class="tools"><button id="demo" data-i="demo" hidden></button><button id="config" data-i="settings"></button><button class="primary" id="pick"><span data-i="upload"></span></button></div></div>
 <dialog id="options"><div class="panel-title"><h2 data-i="data">Источник данных</h2><button id="close" aria-label="Закрыть / Close">×</button></div>
-<label class="drop" id="drop" for="file"><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" id="file"></label>
+<label class="drop" id="drop" for="file"><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values" id="file"></label>
 <p id="filename" class="muted"></p><p class="notice" data-i="exportNote">Экспортируйте один уровень данных без итоговых строк: кампании, группы объявлений или объявления. Не смешивайте валюты, события и пересекающиеся периоды.</p>
 <div class="controls"><label><span data-i="currency">Валюта</span><input id="currency" value="KZT" maxlength="3" pattern="[A-Za-z]{3}" placeholder="KZT"></label>
 <label><span data-i="eventName">Целевой результат</span><input id="eventName" value="Лиды" maxlength="40"></label>
@@ -27,22 +28,24 @@
 </dialog>
 <div id="results" aria-live="polite">
 <div id="kpis"></div><div id="facts"></div>
-<div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
+<p id="messagesNotice" class="notice" data-i="messagesWarning" hidden></p><div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
 
-<div class="charts">
+<section id="deliveryPanel" class="panel table-panel" hidden><h3 data-i="deliverySummary">Сводка по статусу показа</h3><div class="scroll"><table><thead><tr><th data-i="delivery">Показ рекламы</th><th data-i="rows">Строк</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th data-i="cpr">Цена результата</th><th data-i="newContacts">Новые контакты</th><th data-i="costNew">Цена нового контакта</th></tr></thead><tbody id="deliveryRows"></tbody></table></div></section><section id="trendPanel" class="panel table-panel" hidden><div class="panel-title"><h3 data-i="trend">Динамика за 14 дней</h3></div><p class="muted" data-i="trendHint"></p><div class="scroll"><table><thead><tr><th>Показатель</th><th id="prevRange"></th><th id="curRange"></th><th data-i="delta"></th></tr></thead><tbody id="trendRows"></tbody></table></div><h3 data-i="trendGroups" style="margin:18px 0 8px"></h3><p id="trendGroupNotice" data-i="trendGroupNotice" class="muted"></p><div class="scroll"><table><thead><tr><th data-i="campaign">Объект</th><th colspan="3" data-i="previousWeek"></th><th colspan="3" data-i="currentWeek"></th><th data-i="costDelta"></th><th>Примечание</th></tr><tr><th></th><th data-i="spend"></th><th data-i="results"></th><th data-i="cpr"></th><th data-i="spend"></th><th data-i="results"></th><th data-i="cpr"></th><th></th><th></th></tr></thead><tbody id="trendGroupRows"></tbody></table></div></section><div class="charts">
 <section class="panel chart-panel"><div class="panel-title"><h3 data-i="spendChart"></h3><select id="chartChoice" aria-label="Метрика / Metric"><option value="spend" data-i="spend"></option><option value="results" data-i="results"></option><option value="cpr" data-i="cpr"></option></select></div><div id="bars"></div><small id="chartMeta"></small></section>
 <section class="panel"><h3 data-i="budget"></h3><div id="summary"></div></section>
 </div>
-<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Кампания</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
+<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Объект</th><th data-i="delivery">Показ рекламы</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th data-i="newContacts">Новые контакты</th><th data-i="costNew">Цена нового контакта</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
 <section class="panel"><h3 data-i="actions">План проверки</h3><div id="recommendations"></div><p class="muted note" data-i="rules">Рекомендации основаны на прозрачных правилах, а не на модели ИИ. Не изменяйте бюджеты без проверки периода, атрибуции, качества лидов и этапа обучения.</p></section>
 <section class="panel" id="promptPanel" hidden><div class="panel-title"><h3 data-i="promptTitle">Промпт для анализа в ChatGPT</h3><button id="copyPrompt" class="secondary" data-i="copy">Копировать</button></div><p class="muted" data-i="promptPrivacy">Названия кампаний заменены номерами. Отправка в ИИ только вручную; инструмент не передаёт данные автоматически.</p><textarea id="promptText" rows="12" readonly></textarea><p id="copyStatus" class="muted" role="status"></p></section>
 
-<div class="tools bottom"><button id="download" data-i="download"></button><button class="primary" id="prompt" data-i="prompt"></button></div>
+<div class="tools bottom"><label class="client-input"><span data-i="clientName">Название клиента</span> <input id="clientName" maxlength="80" placeholder="Название / Client"></label><button id="printReportButton" data-i="report" class="primary"></button><button id="download" data-i="download"></button><button class="primary" id="prompt" data-i="prompt"></button></div>
 </div>
-<footer><span>Meta Ads Auditor · v0.2.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
+<footer><span>Meta Ads Auditor · v0.5.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
 </main>
+<article id="printReport" aria-hidden="true"></article>
 <script>
 /* CORE */
+/* XLSX */
 </script>
 <script>
 /* APP */

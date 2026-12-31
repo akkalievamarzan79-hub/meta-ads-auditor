@@ -25,21 +25,25 @@ The following milestones describe proposed work. The audit runs in the browser. 
 - [x] Add synthetic Russian and English fixtures for common export layouts and test comma decimals.
 - [ ] Let users restore individual duplicate rows after review.
 - [x] Check the currency in the spend header against the selected currency.
-- [ ] Verify the demo, upload and download flows on desktop and mobile browsers.
+- [x] Verify desktop CSV/XLSX input and daily comparison.
+- [ ] Verify mobile and more XLSX export layouts.
 
 Критерий готовности для каждого тестового отчёта состоит в том, что расход и результат совпадают с контрольной суммой, а каждую исключённую строку можно найти.
 
-## Planned · Comparison / Сравнение периодов
+## v0.3–0.5 · Import, reporting and comparison / Импорт, отчётность и сравнение
 
-- [ ] Compare two non-overlapping periods with the same currency, event and attribution window.
-- [ ] Show changes in spend, results and unit cost. Handle a zero baseline explicitly.
+- [x] Import single-sheet, values-only XLSX locally.
+- [x] Add reported messaging contacts and a PDF-ready report.
+- [x] Compare two consecutive seven-day periods from a daily export.
+- [ ] Add arbitrary date range comparison with matching reporting scope and attribution.
+- [x] Show changes in spend, results and unit cost. Handle a zero baseline explicitly.
 - [ ] Make review thresholds editable and include them in the export.
 
 При изменении цены результата пользователь сможет увидеть оба значения, базовый период и ограничения сравнения.
 
 ## Exploration · Optional integrations / Возможные интеграции
 
-- [ ] Evaluate local XLSX import and read-only access to Meta reports.
+- [ ] Evaluate optional read-only access to Meta reports.
 - [ ] Prototype an optional AI review with a preview of all shared fields and an explicit send action.
 
 Локальный режим должен работать без интеграций. Автоматическое изменение бюджетов и запуск рекламы в этот план не входят.

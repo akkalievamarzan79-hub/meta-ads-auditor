@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV exports.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV/XLSX exports.">
 <title>Meta Ads Auditor | Local advertising audit</title>
 <style>
 :root{--bg:#f5f6fa;--ink:#182139;--soft:#56627a;--line:#e1e5ee;--purple:#5542cf;--rose:#ed855e;--mint:#32ae92;--gray:#c6cedf;--radius:17px}
@@ -20,6 +21,30 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
 @media(max-width:790px){.charts{display:block}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy{display:none}.top{height:60px}.intro{margin:22px 0 16px}.ring{width:min(45%,165px)}#summary{justify-content:center;gap:8%}.meta{font-size:13px}.bar-row{grid-template-columns:30% 1fr auto;gap:8px}.kpi{padding:14px;gap:6px}.kpi strong{font-size:clamp(19px,5.4vw,26px)}.kpi span{font-size:13px}#facts{font-size:13px;gap:5px 16px}.panel-title{gap:8px;margin-bottom:12px}h3{font-size:18px}.recommendation{display:flex;flex-direction:column;gap:8px}.brand{font-size:18px}.intro .tools{width:100%}.intro .tools button{flex:1;padding:11px 9px}.scroll{margin-right:-16px}.panel{margin-bottom:12px}.ring small{font-size:12px}dialog{padding:16px}#mapFields{grid-template-columns:1fr}#kpis{gap:9px}.bar-value{min-width:64px}.bottom{justify-content:start}.meta #scope{font-size:13px}.recommendation p{font-size:15px}}
 @media(max-width:365px){.kpi strong{font-size:18px}.ring small{font-size:11px}.ring strong{font-size:17px}.controls{grid-template-columns:1fr}.legend small{font-size:12px}.panel{padding:13px}.scroll{margin-right:-12px}}
 
+.client-input{display:flex;align-items:center;gap:8px;font-size:13px}.client-input input{min-width:130px;max-width:200px}
+#printReport{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:white!important;color:#172b38!important;font:10pt/1.4 Arial,sans-serif!important}
+ body>header,body>main{display:none!important}
+ #printReport{display:block!important}
+ #printReport .print-heading{border-bottom:3px solid #126b68;padding:0 0 10px;margin-bottom:8px}
+ #printReport .print-heading b{font-size:10pt;color:#126b68}
+ #printReport h1{font-size:22pt;line-height:1.15;margin:7px 0}
+ #printReport .print-heading p,#printReport .print-confidential{font-size:9pt;color:#53646d}
+ #printReport .print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+ #printReport .print-kpis div{border:1px solid #d9e4e4;border-radius:8px;padding:9px;break-inside:avoid}
+ #printReport .print-kpis span{display:block;font-size:8pt;color:#53646d}
+ #printReport .print-kpis strong{display:block;font-size:14pt;margin-top:3px}
+ #printReport h2{font-size:13pt;color:#126b68;margin:16px 0 6px;break-after:avoid}
+ #printReport table{border-collapse:collapse;width:100%;font-size:8pt;table-layout:auto}
+ #printReport th,#printReport td{padding:6px;border-bottom:1px solid #dce5e6;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ #printReport th{background:#ecf6f4;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printReport tr{break-inside:avoid}
+ #printReport p{font-size:8.5pt;line-height:1.4;margin:4px 0}
+ #printReport .print-footer{border-top:1px solid #dce5e6;margin-top:12px;padding-top:8px;color:#53646d}
+}
+
 </style>
 </head>
 <body>
@@ -28,7 +53,7 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
 <div class="intro"><div><h1 data-i="overview"></h1><div class="meta"><span id="dataBadge"></span><span id="scope"></span></div></div>
 <div class="tools"><button id="demo" data-i="demo" hidden></button><button id="config" data-i="settings"></button><button class="primary" id="pick"><span data-i="upload"></span></button></div></div>
 <dialog id="options"><div class="panel-title"><h2 data-i="data">Источник данных</h2><button id="close" aria-label="Закрыть / Close">×</button></div>
-<label class="drop" id="drop" for="file"><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" id="file"></label>
+<label class="drop" id="drop" for="file"><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values" id="file"></label>
 <p id="filename" class="muted"></p><p class="notice" data-i="exportNote">Экспортируйте один уровень данных без итоговых строк: кампании, группы объявлений или объявления. Не смешивайте валюты, события и пересекающиеся периоды.</p>
 <div class="controls"><label><span data-i="currency">Валюта</span><input id="currency" value="KZT" maxlength="3" pattern="[A-Za-z]{3}" placeholder="KZT"></label>
 <label><span data-i="eventName">Целевой результат</span><input id="eventName" value="Лиды" maxlength="40"></label>
@@ -41,20 +66,21 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
 </dialog>
 <div id="results" aria-live="polite">
 <div id="kpis"></div><div id="facts"></div>
-<div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
+<p id="messagesNotice" class="notice" data-i="messagesWarning" hidden></p><div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
 
-<div class="charts">
+<section id="deliveryPanel" class="panel table-panel" hidden><h3 data-i="deliverySummary">Сводка по статусу показа</h3><div class="scroll"><table><thead><tr><th data-i="delivery">Показ рекламы</th><th data-i="rows">Строк</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th data-i="cpr">Цена результата</th><th data-i="newContacts">Новые контакты</th><th data-i="costNew">Цена нового контакта</th></tr></thead><tbody id="deliveryRows"></tbody></table></div></section><section id="trendPanel" class="panel table-panel" hidden><div class="panel-title"><h3 data-i="trend">Динамика за 14 дней</h3></div><p class="muted" data-i="trendHint"></p><div class="scroll"><table><thead><tr><th>Показатель</th><th id="prevRange"></th><th id="curRange"></th><th data-i="delta"></th></tr></thead><tbody id="trendRows"></tbody></table></div><h3 data-i="trendGroups" style="margin:18px 0 8px"></h3><p id="trendGroupNotice" data-i="trendGroupNotice" class="muted"></p><div class="scroll"><table><thead><tr><th data-i="campaign">Объект</th><th colspan="3" data-i="previousWeek"></th><th colspan="3" data-i="currentWeek"></th><th data-i="costDelta"></th><th>Примечание</th></tr><tr><th></th><th data-i="spend"></th><th data-i="results"></th><th data-i="cpr"></th><th data-i="spend"></th><th data-i="results"></th><th data-i="cpr"></th><th></th><th></th></tr></thead><tbody id="trendGroupRows"></tbody></table></div></section><div class="charts">
 <section class="panel chart-panel"><div class="panel-title"><h3 data-i="spendChart"></h3><select id="chartChoice" aria-label="Метрика / Metric"><option value="spend" data-i="spend"></option><option value="results" data-i="results"></option><option value="cpr" data-i="cpr"></option></select></div><div id="bars"></div><small id="chartMeta"></small></section>
 <section class="panel"><h3 data-i="budget"></h3><div id="summary"></div></section>
 </div>
-<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Кампания</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
+<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Объект</th><th data-i="delivery">Показ рекламы</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th data-i="newContacts">Новые контакты</th><th data-i="costNew">Цена нового контакта</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
 <section class="panel"><h3 data-i="actions">План проверки</h3><div id="recommendations"></div><p class="muted note" data-i="rules">Рекомендации основаны на прозрачных правилах, а не на модели ИИ. Не изменяйте бюджеты без проверки периода, атрибуции, качества лидов и этапа обучения.</p></section>
 <section class="panel" id="promptPanel" hidden><div class="panel-title"><h3 data-i="promptTitle">Промпт для анализа в ChatGPT</h3><button id="copyPrompt" class="secondary" data-i="copy">Копировать</button></div><p class="muted" data-i="promptPrivacy">Названия кампаний заменены номерами. Отправка в ИИ только вручную; инструмент не передаёт данные автоматически.</p><textarea id="promptText" rows="12" readonly></textarea><p id="copyStatus" class="muted" role="status"></p></section>
 
-<div class="tools bottom"><button id="download" data-i="download"></button><button class="primary" id="prompt" data-i="prompt"></button></div>
+<div class="tools bottom"><label class="client-input"><span data-i="clientName">Название клиента</span> <input id="clientName" maxlength="80" placeholder="Название / Client"></label><button id="printReportButton" data-i="report" class="primary"></button><button id="download" data-i="download"></button><button class="primary" id="prompt" data-i="prompt"></button></div>
 </div>
-<footer><span>Meta Ads Auditor · v0.2.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
+<footer><span>Meta Ads Auditor · v0.5.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
 </main>
+<article id="printReport" aria-hidden="true"></article>
 <script>
 /* Pure, dependency-free calculations. MIT. */
 (function (root, factory) {
@@ -64,16 +90,19 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const fields = {
-    campaign: ['campaign name','campaign','название кампании','кампания','название рекламной кампании'],
-    spend: ['amount spent','spend','расход','затраченная сумма','потрачено','сумма затрат','сумма расходов'],
+    campaign: ['campaign name','campaign','название кампании','кампания','название рекламной кампании','ad name','название объявления','ad set name','название группы объявлений'],
+    spend: ['amount spent','spend','расход','затраченная сумма','потраченная сумма','потрачено','сумма затрат','сумма расходов'],
     impressions: ['impressions','показы'],
     clicks: ['link clicks','clicks (link)','клики по ссылке','клики по ссылкам','переходы по ссылке'],
-    results: ['results','leads','website leads','результаты','лиды','лиды на сайте','потенциальные клиенты'],
+    results: ['results','leads','website leads','результаты','результат','лиды','лиды на сайте','потенциальные клиенты'],
     revenue: ['purchase conversion value','website purchases conversion value','conversion value','revenue','ценность конверсии покупок','ценность конверсий покупок','выручка'],
     currency: ['currency','account currency','валюта','валюта аккаунта'],
-    event: ['result type','result indicator','тип результата','показатель результата'],
-    date: ['reporting starts','date','day','начало отчетного периода','начало отчетности','дата','день'],
-    endDate: ['reporting ends','конец отчетного периода','конец отчетности']
+    event: ['result type','result indicator','тип результата','показатель результата','индикатор результата'],
+    date: ['reporting starts','date','day','начало отчетного периода','начало отчетности','дата начала отчетности','дата','день'],
+    endDate: ['reporting ends','конец отчетного периода','конец отчетности','окончание отчетности'],
+    id: ['ad id','ad set id','campaign id','идентификатор объявления','id объявления','идентификатор группы объявлений','идентификатор кампании'],
+    newContacts: ['new messaging contacts','new messaging connections','новые контакты по переписке','новые контакты в переписке'],
+    delivery: ['delivery','ad delivery','показ рекламы','статус доставки']
   };
   function normalize(s) { return String(s ?? '').toLowerCase().replace(/\uFEFF/g,'').replace(/ё/g,'е').trim().replace(/\s+/g,' '); }
   function parseCSV(text, delimiter) {
@@ -108,7 +137,13 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
     return {headers,rows:best.rows.slice(1),delimiter:best.delimiter};
   }
   function autoMap(headers) {
-    return Object.fromEntries(Object.entries(fields).map(([key,aliases])=>[key,headers.findIndex(h=>aliases.some(a=>normalize(h)===normalize(a)) || (key==='spend' && /^(amount spent|spend|затраченная сумма|потрачено|расход)\s*\([a-z]{3}\)$/i.test(h.trim()))) ]));
+    const index=names=>headers.findIndex(h=>names.includes(normalize(h)));
+    const map=Object.fromEntries(Object.entries(fields).map(([key,aliases])=>[key,headers.findIndex(h=>aliases.some(a=>normalize(h)===normalize(a)) || (key==='spend' && /^(amount spent|spend|затраченная сумма|потраченная сумма|потрачено|расход)\s*\([a-z]{3}\)$/i.test(h.trim()))) ]));
+    const ad=index(['ad name','название объявления']), adSet=index(['ad set name','название группы объявлений']);
+    if(ad>=0){map.campaign=ad;map.id=index(['ad id','идентификатор объявления','id объявления']);}
+    else if(adSet>=0){map.campaign=adSet;map.id=index(['ad set id','идентификатор группы объявлений','id группы объявлений']);}
+    else map.id=index(['campaign id','идентификатор кампании','id кампании']);
+    return map;
   }
   function parseNum(value, format='dot') {
     const v = String(value??'').trim();
@@ -126,14 +161,14 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
   const ratio=(n,d,f=1)=>n!==null&&d!==null&&d>0?n/d*f:null;
   function metrics(a) {
     return {...a,cpm:ratio(a.spend,a.impressions,1000),ctr:ratio(a.clicks,a.impressions,100),cpc:ratio(a.spend,a.clicks),
-      cpr:ratio(a.spend,a.results),cvr:ratio(a.results,a.clicks,100),roas:ratio(a.revenue,a.spend)};
+      costNew:ratio(a.spend,a.newContacts??null),cpr:ratio(a.spend,a.results),cvr:ratio(a.results,a.clicks,100),roas:ratio(a.revenue,a.spend)};
   }
   function spendCurrency(header) {
     return String(header || '').match(/\(([A-Za-z]{3})\)\s*$/)?.[1]?.toUpperCase() || '';
   }
   function analyze(table,map,opts={}) {
     const {format='dot',target=0,currency='USD',eventName='Leads',missingAsZero=false}=opts;
-    for(const f of ['campaign','spend','impressions','clicks','results']) {
+    for(const f of ['campaign','spend','impressions','results']) {
       if(!Number.isInteger(map[f])||map[f]<0||map[f]>=table.headers.length)throw new Error('Required column not mapped: '+f);
     }
     const selected=Object.values(map).filter(i=>Number.isInteger(i)&&i>=0);if(new Set(selected).size!==selected.length)throw new Error('A column cannot be mapped twice.');
@@ -141,23 +176,39 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
     const headerCurrency=spendCurrency(table.headers[map.spend]);
     if(headerCurrency)currencies.add(headerCurrency);
     const excludedRows=[];
+    const levelHeader=normalize(table.headers[map.campaign]);
+    const separateRows=/^(ad name|название объявления|ad set name|название группы объявлений)$/.test(levelHeader);
+    const labelCounts=new Map();
+    if(separateRows)for(const row of table.rows){if(map.id>=0&&String(row[map.id]??'').trim())continue;const label=String(row[map.campaign]??'').trim();labelCounts.set(label,(labelCounts.get(label)||0)+1);}
+    const clickColumn=map.clicks>=0;
+    let missingClicks=0,zeroResults=0,newMissing=0;
     let duplicates=0, invalid=0, missing=0, totals=0;
     for(const [index,row] of table.rows.entries()){
       const get=(k)=>map[k]>=0?row[map[k]]:null;
       const campaign=String(get('campaign')??'').trim();
       if(!campaign||/^(total|grand total|итого|всего|итог|summary|total results|общий итог)$/i.test(campaign)){totals++;excludedRows.push([index+2,'total']);continue;}
       const fingerprint=JSON.stringify(row);
-      if(seen.has(fingerprint)){duplicates++;excludedRows.push([index+2,'duplicate']);continue;}seen.add(fingerprint);
-      const record={campaign,spend:0,impressions:0,clicks:0,results:0,revenue:null};
+      if((!separateRows||String(get('id')??'').trim())&&seen.has(fingerprint)){duplicates++;excludedRows.push([index+2,'duplicate']);continue;}seen.add(fingerprint);
+      const id=String(get('id')??'').trim();
+      const delivery=String(get('delivery')??'').trim();
+      const key=id?'id:'+id:separateRows?'row:'+index:'name:'+campaign;
+      const display=separateRows&&(!id&&labelCounts.get(campaign)>1)?campaign+' (#'+(index+2)+')':id?campaign+' ['+id+']':campaign;
+      const record={campaign:display,rawName:campaign,id,key,delivery,date:String(get('date')??'').trim(),endDate:String(get('endDate')??'').trim(),spend:0,impressions:0,clicks:null,results:0,revenue:null};
       let bad=false;
       for(const key of ['spend','impressions','clicks','results','revenue']){
-        if(key==='revenue'&&!(map.revenue>=0))continue;
+        if((key==='revenue'&&!(map.revenue>=0))||(key==='clicks'&&!clickColumn))continue;
         const n=parseNum(get(key),format);
         if(Number.isNaN(n)||n<0){bad=true;break;}
-        if(n===null){if(key==='results'&&missingAsZero){record[key]=0;continue;}if(key==='revenue'){record[key]=null;continue;}missing++;bad=true;break;}
+        if(n===null){if(key==='results'&&missingAsZero){record[key]=0;zeroResults++;continue;}if(key==='clicks'){record[key]=null;missingClicks++;continue;}if(key==='revenue'){record[key]=null;continue;}missing++;bad=true;break;}
         record[key]=n;
       }
       if(bad){invalid++;excludedRows.push([index+2,'invalid']);continue;}
+      record.newContacts=null;
+      if(map.newContacts>=0){
+        const nc=parseNum(get('newContacts'),format);
+        if(nc!==null&&Number.isFinite(nc)&&nc>=0)record.newContacts=nc;
+        else newMissing++;
+      }
       const cur=String(get('currency')??'').trim().toUpperCase();if(cur)currencies.add(cur);
       const event=normalize(get('event'));if(event)events.add(event);
       for(const name of ['date','endDate']){const date=String(get(name)??'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(date))dates.push(date);}
@@ -170,21 +221,46 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
     if(duplicates)warnings.push({code:'duplicate',count:duplicates});
     if(invalid)warnings.push({code:'invalid',count:invalid});
     if(totals)warnings.push({code:'total',count:totals});
+    if(!clickColumn||missingClicks)warnings.push({code:'clicksMissing',count:missingClicks||undefined});
+    if(newMissing)warnings.push({code:'newContactsMissing',count:newMissing});
+    if(zeroResults)warnings.push({code:'blankResults',count:zeroResults});
+    if(separateRows&&[...labelCounts.values()].some(v=>v>1))warnings.push({code:'ambiguousNames'});
     if(!currencies.size)warnings.push({code:'currency'});
     if(!events.size)warnings.push({code:'event'});
     if(map.revenue>=0&&a.some(r=>r.revenue===null))warnings.push({code:'revenue'});
-    const blank=()=>({spend:0,impressions:0,clicks:0,results:0,revenue:map.revenue>=0?0:null,rows:0});
-    function add(dest,r){for(const k of ['spend','impressions','clicks','results'])dest[k]+=r[k];dest.revenue=dest.revenue===null||r.revenue===null?null:dest.revenue+r.revenue;dest.rows++;}
+    const blank=()=>({spend:0,impressions:0,clicks:clickColumn?0:null,results:0,revenue:map.revenue>=0?0:null,newContacts:null,newRows:0,rows:0});
+    function add(dest,r){for(const k of ['spend','impressions','results'])dest[k]+=r[k];dest.clicks=dest.clicks===null||r.clicks===null?null:dest.clicks+r.clicks;dest.revenue=dest.revenue===null||r.revenue===null?null:dest.revenue+r.revenue;if(r.newContacts!==null){dest.newContacts=(dest.newContacts??0)+r.newContacts;dest.newRows++;}dest.rows++;}
+    const dayCounts=new Map();
+    for(const r of a){if(/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date===r.endDate)dayCounts.set(r.date,(dayCounts.get(r.date)||0)+1);}
+    const dayMode=dayCounts.size>=2&&[...dayCounts.values()].reduce((x,y)=>x+y,0)===a.length;
+    if(dayMode&&separateRows&&a.some(r=>!r.id)){const at=warnings.findIndex(w=>w.code==='ambiguousNames');if(at>=0)warnings.splice(at,1);warnings.push({code:'dailyNameGrouping'});}
+    const groupKey=r=>dayMode&&separateRows&&!r.id?JSON.stringify(['name_delivery',r.rawName,r.delivery]):r.key;
+    const groupLabel=r=>dayMode&&separateRows&&!r.id?r.rawName+' ['+(r.delivery||'unknown')+']':r.campaign;
     const sum=blank(), groups=new Map();
-    for(const r of a){add(sum,r);if(!groups.has(r.campaign))groups.set(r.campaign,blank());add(groups.get(r.campaign),r);}
-    const total=metrics(sum);const campaigns=[...groups].map(([campaign,x])=>{
+    for(const r of a){const k=groupKey(r);add(sum,r);if(!groups.has(k))groups.set(k,{...blank(),campaign:groupLabel(r),delivery:r.delivery,groupedByName:dayMode&&separateRows&&!r.id});const g=groups.get(k);if(g.delivery!==r.delivery)g.delivery='mixed';add(g,r);}
+    const total=metrics(sum);const campaigns=[...groups].map(([,x])=>{
       const m=metrics(x);let status='observe';
-      if(target>0&&m.spend>=target*2&&m.results===0)status='review';
-      else if(target>0&&m.results>=3&&m.cpr>target*1.25)status='review';
-      else if(!invalid&&target>0&&m.results>=5&&m.cpr!==null&&m.cpr<=target)status='candidate';
-      return {campaign,...m,status};
+      if(!m.groupedByName&&target>0&&m.spend>=target*2&&m.results===0)status='review';
+      else if(!m.groupedByName&&target>0&&m.results>=3&&m.cpr>target*1.25)status='review';
+      else if(!m.groupedByName&&!invalid&&(!m.delivery||m.delivery==='active')&&target>0&&m.results>=5&&m.cpr!==null&&m.cpr<=target)status='candidate';
+      return {...m,status};
     }).sort((x,y)=>y.spend-x.spend);
-    return {total,campaigns,warnings,excludedRows,rows:a.length,excluded:table.rows.length-a.length,currency,eventName,period:dates.length?[dates.sort()[0],dates.at(-1)]:null,target};
+    const deliveryGroups=new Map();for(const r of a){if(!r.delivery)continue;if(!deliveryGroups.has(r.delivery))deliveryGroups.set(r.delivery,blank());add(deliveryGroups.get(r.delivery),r);}const byDelivery=[...deliveryGroups].map(([delivery,v])=>({delivery,...metrics(v)}));
+    let trend=null;
+    if(dayMode){
+      const last=[...dayCounts.keys()].sort().at(-1), lastMs=Date.parse(last+'T00:00:00Z'), offset=n=>new Date(lastMs-n*86400000).toISOString().slice(0,10);
+      const needed=Array.from({length:14},(_,i)=>offset(i));
+      if(!invalid&&needed.every(d=>dayCounts.has(d))){
+        const prev=blank(),cur=blank(), byGroup=new Map();
+        const periodFor=d=>d>=offset(6)&&d<=last?'current':d>=offset(13)&&d<=offset(7)?'previous':null;
+        for(const r of a){const per=periodFor(r.date);if(!per)continue;add(per==='current'?cur:prev,r);const key=groupKey(r);if(!byGroup.has(key))byGroup.set(key,{name:groupLabel(r),delivery:r.delivery,groupedByName:dayMode&&separateRows&&!r.id,previous:blank(),current:blank()});add(byGroup.get(key)[per],r);}
+        const delta=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&y>0?(x-y)/y*100:null;
+        const compare=(previous,current)=>({previous:metrics(previous),current:metrics(current),spendDelta:delta(current.spend,previous.spend),resultDelta:delta(current.results,previous.results),costDelta:delta(ratio(current.spend,current.results),ratio(previous.spend,previous.results))});
+        const objects=[...byGroup.values()].filter(x=>x.previous.spend+x.current.spend>0).map(g=>({...g,...compare(g.previous,g.current)})).sort((x,y)=>y.current.spend+y.previous.spend-x.current.spend-x.previous.spend);
+        trend={previousPeriod:[offset(13),offset(7)],currentPeriod:[offset(6),last],...compare(prev,cur),objects};
+      }else warnings.push({code:'insufficientDaily'});
+    }
+    return {total,campaigns,byDelivery,trend,dayMode,warnings,excludedRows,rows:a.length,excluded:table.rows.length-a.length,currency,eventName,period:dates.length?[dates.sort()[0],dates.at(-1)]:null,target};
   }
   function toCSV(rows) {
     // Neutralize formula-like text; numbers remain numeric.
@@ -192,6 +268,96 @@ dialog{width:min(560px,94vw);max-height:90dvh;border:0;color:inherit;border-radi
   }
   return {spendCurrency,fields,readCSV,parseCSV,autoMap,parseNum,metrics,analyze,toCSV};
 });
+
+/* Offline XLSX input for ordinary single-sheet Meta exports. No third-party libraries. */
+(function(root){
+'use strict';
+const MAX_XML=48*1024*1024, MAX_CELLS=250000;
+function fail(message){throw new Error(message);}
+function xml(bytes){
+ const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ if(/<!DOCTYPE|<!ENTITY/i.test(source))fail('Unsupported XML document declaration');
+ const d=new DOMParser().parseFromString(source,'application/xml');
+ if(d.getElementsByTagNameNS('*','parsererror').length)fail('Invalid workbook XML');
+ return d;
+}
+const nodes=(parent,name)=>[...parent.getElementsByTagNameNS('*',name)];
+function zip(bytes){
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const u16=p=>dv.getUint16(p,true),u32=p=>dv.getUint32(p,true);
+ let end=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}
+ if(end<0||u16(end+4)||u16(end+6))fail('Unsupported ZIP workbook');
+ const count=u16(end+10), size=u32(end+12), offset=u32(end+16);
+ if(count>2000||offset+size>end)fail('Unsupported ZIP directory');
+ const entries=new Map();let p=offset;
+ for(let i=0;i<count;i++){
+  if(p+46>end||u32(p)!==0x02014b50)fail('Invalid ZIP directory');
+  const flags=u16(p+8), method=u16(p+10), compressed=u32(p+20), uncompressed=u32(p+24);
+  const nl=u16(p+28), xl=u16(p+30), cl=u16(p+32), start=u32(p+42);
+  if(p+46+nl+xl+cl>end)fail('Invalid ZIP entry');
+  const name=new TextDecoder().decode(bytes.subarray(p+46,p+46+nl));
+  if(entries.has(name))fail('Duplicate workbook entry');
+  entries.set(name,{flags,method,compressed,uncompressed,start});p+=46+nl+xl+cl;
+ }
+ return {has:name=>entries.has(name),async get(name){
+  const e=entries.get(name);if(!e)fail('Workbook entry not found: '+name);
+  if(e.flags&1||e.uncompressed>MAX_XML||e.compressed>MAX_XML||e.start+30>bytes.length||u32(e.start)!==0x04034b50)fail('Unsupported or oversized workbook entry');
+  const start=e.start+30+u16(e.start+26)+u16(e.start+28);
+  if(start+e.compressed>bytes.length)fail('Truncated workbook entry');
+  const data=bytes.subarray(start,start+e.compressed);
+  if(e.method===0){if(data.length!==e.uncompressed)fail('Invalid workbook entry size');return data;}
+  if(e.method!==8)fail('Unsupported ZIP compression');
+  const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks=[];let length=0;
+  try{while(true){const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>MAX_XML||length>e.uncompressed)fail('Workbook exceeds safe decompression limit');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}
+  if(length!==e.uncompressed)fail('Invalid workbook entry size');
+  const out=new Uint8Array(length);let at=0;for(const c of chunks){out.set(c,at);at+=c.length;}return out;
+ }};
+}
+function pathFor(target){
+ if(!target||target.includes('\\')||target.includes(':')||target.includes('?')||target.includes('#'))fail('Unsupported sheet link');
+ const parts=(target.startsWith('/')?target.slice(1):'xl/'+target).split('/'), out=[];
+ for(const part of parts){if(!part||part==='.')continue;if(part==='..'){if(!out.length)fail('Invalid sheet path');out.pop();}else out.push(part);}
+ return out.join('/');
+}
+function col(ref){
+ const m=/^([A-Z]{1,3})([1-9][0-9]*)$/.exec(ref||'');if(!m)fail('Invalid cell coordinates');
+ let n=0;for(const c of m[1])n=n*26+c.charCodeAt(0)-64;
+ if(n>300)fail('Workbook exceeds 300-column limit');return n-1;
+}
+async function read(buffer){
+ const z=zip(new Uint8Array(buffer));
+ const wb=xml(await z.get('xl/workbook.xml')), sheets=nodes(wb,'sheet');
+ if(sheets.length!==1)fail('XLSX must contain exactly one worksheet; export one report sheet or use CSV.');
+ const rid=sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheets[0].getAttribute('r:id');
+ const rel=xml(await z.get('xl/_rels/workbook.xml.rels'));
+ const item=nodes(rel,'Relationship').find(e=>e.getAttribute('Id')===rid&&/\/worksheet$/.test(e.getAttribute('Type')||'')&&e.getAttribute('TargetMode')!=='External');
+ if(!item)fail('Worksheet relationship unavailable');
+ const shared=z.has('xl/sharedStrings.xml')?nodes(xml(await z.get('xl/sharedStrings.xml')),'si').map(si=>nodes(si,'t').map(t=>t.textContent).join('')):[];
+ const sheet=xml(await z.get(pathFor(item.getAttribute('Target'))));
+ let rows=[],cells=0,width=0;
+ for(const row of nodes(sheet,'row')){
+  const values=[];
+  for(const cell of nodes(row,'c')){
+   if(++cells>MAX_CELLS)fail('Workbook exceeds cell limit');
+   const c=col(cell.getAttribute('r')),type=cell.getAttribute('t')||'', v=nodes(cell,'v')[0]?.textContent??'';
+   if(type==='e')fail('Worksheet contains Excel errors; fix or export values first');
+   if(nodes(cell,'f').length)fail('Worksheet contains formulas; export Meta report values only');
+   if(type==='s'&&(!/^\d+$/.test(v)||Number(v)>=shared.length))fail('Invalid shared string');
+   values[c]=type==='inlineStr'?nodes(cell,'t').map(t=>t.textContent).join(''):type==='s'?shared[Number(v)]:v;
+  }
+  if(values.some(v=>String(v??'').trim())){width=Math.max(width,values.length);rows.push(values);}
+ }
+ if(rows.length<2||!width)fail('Workbook has no data rows');
+ if(rows[0].length!==width)fail('Data extends beyond the header');
+ const headers=Array.from({length:width},(_,i)=>String(rows[0][i]??'').trim());
+ const normalized=headers.map(s=>s.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' '));
+ if(headers.some(h=>!h)||new Set(normalized).size!==headers.length)fail('Empty or duplicate column headers');
+ return {headers,rows:rows.slice(1).map(row=>Array.from({length:width},(_,i)=>String(row[i]??''))),delimiter:'xlsx'};
+}
+root.AdsAuditXlsx={read};
+})(globalThis);
 
 </script>
 <script>
@@ -203,6 +369,14 @@ en:{subtitle:'Local advertising audit',privacy:'● Data stays on this device',t
 };
 Object.assign(tr.ru,{overview:'Обзор кампаний',settings:'Настройки',budget:'Распределение расходов',spendChart:'Сравнение кампаний',demoBadge:'Демоданные',realBadge:'Ваш отчёт',privacy:'Расчёты в браузере',candidate:'В пределах цели',target:'Целевая цена (0 отключает оценку)',more:'Показаны первые 10 по выбранной метрике',indexes:'Номера записей с учётом заголовка',noTarget:'Цель не задана',share:'расходов',above:'сверх цели',below:'ниже цели',at:'в пределах цели',reviewShare:'на проверку',few:'Без оценки',qualityHint:'Проверьте исключённые строки перед сравнением.'});
 Object.assign(tr.en,{overview:'Campaign overview',settings:'Settings',budget:'Spend breakdown',spendChart:'Campaign comparison',demoBadge:'Demo data',realBadge:'Your report',privacy:'Calculated in your browser',candidate:'Within target',target:'Target cost (0 disables flags)',more:'Top 10 by selected metric',indexes:'Record numbers including header',noTarget:'No target set',share:'of spend',above:'over target',below:'below target',at:'on target',reviewShare:'to review',few:'Unrated',qualityHint:'Check excluded rows before comparing campaigns.'});
+Object.assign(tr.ru,{upload:'Загрузить CSV / XLSX',noFile:'Загрузите CSV / XLSX или откройте демо.',campaign:'Кампания / объявление',campaigns:'Объекты отчёта',spendChart:'Сравнение объектов',id:'ID объекта (необязательно)',delivery:'Показ рекламы',clicksMissing:'Клики по ссылке отсутствуют в отчёте или части строк. CTR и CPC не подставлены нулями.',blankResults:'Пустые результаты учтены как 0 по вашему выбору. Это не подтверждает отсутствие конверсий.',ambiguousNames:'Повторяющиеся названия без ID разделены по номерам строк (их нельзя объединять автоматически).',blankZero:'Считать пустые результаты нулём и сохранить соответствующие расходы (если проверено)'});
+Object.assign(tr.en,{upload:'Upload CSV / XLSX',noFile:'Upload CSV / XLSX or open demo.',campaign:'Campaign / ad',campaigns:'Report objects',spendChart:'Object comparison',id:'Object ID (optional)',delivery:'Delivery',clicksMissing:'Link clicks are unavailable in some or all records. CTR and CPC are not replaced with zero.',blankResults:'Blank result cells counted as zero by your choice; this does not establish absence of conversions.',ambiguousNames:'Repeated names without IDs remain separate, identified by record number.',blankZero:'Count blank results as zero and retain corresponding spend (if verified)'});
+Object.assign(tr.ru,{deliverySummary:'Сводка по статусу показа',active:'Активно',inactive:'Неактивно',archived:'Архив',not_delivering:'Нет показа',mixed:'Разные статусы',messages:'Начатые переписки',messagesWarning:'Переписки не равны подтверждённым продажам.'});
+Object.assign(tr.en,{deliverySummary:'Delivery status summary',active:'Active',inactive:'Inactive',archived:'Archived',not_delivering:'Not delivering',mixed:'Mixed statuses',messages:'Messaging conversations started',messagesWarning:'Conversations are not verified sales.'});
+Object.assign(tr.ru,{newContacts:'Новые контакты по переписке',costNew:'Цена нового контакта',newNote:'Сумма зафиксированных по строкам, не уникальные лиды',newContactsMissing:'В некоторых строках число новых контактов отсутствует или некорректно. Учтены только заполненные значения; это не дедуплицированные лиды.',report:'Отчёт для клиента / PDF',reportTitle:'Аудит рекламной эффективности',reportSubtitle:'Конфиденциально • для проверки перед передачей',print:'Печать / Сохранить PDF',clientName:'Название клиента',reportScope:'Отчёт сформирован из загруженной выгрузки',topObjects:'Приоритетные объявления по расходу',activeObjects:'Активные объявления по расходу',reportLimits:'Ограничения и следующие действия',reportAdvice:'Сопоставьте переписки с квалифицированными заявками, заказами и выручкой. Сравните сопоставимые периоды и назначения переписки до изменения бюджета.',noSales:'Переписки и контакты не доказывают факт покупки; при отсутствии выручки ROAS не вычислен.',reportReview:'Проверить, не отключать автоматически',reportObserve:'Наблюдать',reportCandidate:'В пределах установленной цели'});
+Object.assign(tr.en,{newContacts:'New messaging contacts',costNew:'Cost per new contact',newNote:'Sum of reported ad rows, not deduplicated leads',newContactsMissing:'Some new contact values are missing or invalid. Only reported values are included; not deduplicated leads.',report:'Client report / PDF',reportTitle:'Advertising performance audit',reportSubtitle:'Confidential • review before sharing',print:'Print / Save as PDF',clientName:'Client name',reportScope:'Report from the uploaded export',topObjects:'Top objects by spend',activeObjects:'Active objects by spend',reportLimits:'Limitations and next actions',reportAdvice:'Compare conversations with qualified enquiries, orders and revenue. Check comparable periods and messaging destinations before changing budgets.',noSales:'Conversations and contacts do not prove purchases; ROAS is unavailable without revenue.',reportReview:'Review, do not pause automatically',reportObserve:'Observe',reportCandidate:'Within the selected target'});
+Object.assign(tr.ru,{trend:'Динамика за 14 дней',trendHint:'Два непересекающихся 7-дневных периода из дневной выгрузки. Цена результата рассчитана из суммарного расхода и результатов. Новый контакт — сумма по дневным строкам, не уникальные люди.',previousWeek:'Предыдущие 7 дней',currentWeek:'Последние 7 дней',delta:'Изменение',trendGroups:'Динамика групп объявлений',trendGroupNotice:'Без ID одинаковые названия и статусы объединены только для сравнения групп. Это не отдельные объявления.',dailyNameGrouping:'Дневные строки сгруппированы по названию и статусу без ID. Рекомендации по отдельному объявлению требуют стабильного ID.',insufficientDaily:'Нужны 14 последовательных дней с корректными обязательными данными для сравнения; сравнение не рассчитано.',costDelta:'Изменение цены результата',noComparable:'Недостаточно результатов / нет базы',sampleCaution:'Меньше 5 результатов хотя бы в одной неделе: вывод предварительный.',weekReport:'Сравнение двух недель'});
+Object.assign(tr.en,{trend:'14-day performance comparison',trendHint:'Two non-overlapping seven-day periods from a daily export. CPR uses total spend and results. New contacts are sums of daily rows, not unique people.',previousWeek:'Previous 7 days',currentWeek:'Latest 7 days',delta:'Change',trendGroups:'Object group comparison',trendGroupNotice:'Without stable IDs, repeated names and statuses are grouped for comparison only; not individual ads.',dailyNameGrouping:'Daily rows without IDs are grouped by name and delivery status. Individual advice requires stable IDs.',insufficientDaily:'Comparison requires 14 consecutive days with valid required data.',costDelta:'Change in CPR',noComparable:'Insufficient results / baseline unavailable',sampleCaution:'Fewer than 5 results in either week; preliminary only.',weekReport:'Two-week comparison'});
 let lang='ru',table=null,map={},audit=null,isDemo=false;
 const t=k=>tr[lang][k]??k;
 const fmt=(n,d=2)=>n===null||n===undefined?t('notAvailable'):Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:d}).format(n);
@@ -217,16 +391,17 @@ function showError(msg){
   $('error').textContent=msg;$('error').hidden=false;$('error').scrollIntoView({block:'nearest'});}
 function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('lang').textContent=lang==='ru'?'EN':'RU';if(table)buildMapping();if(audit){if(audit.demo&&['Лиды','Leads'].includes(audit.eventName)){audit.eventName=lang==='ru'?'Лиды':'Leads';if(isDemo)$('eventName').value=audit.eventName;}render();}}
 $('lang').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';applyLanguage();});
-function setFile(text,name,demo=false){try{const parsed=core.readCSV(text);table=parsed;map=core.autoMap(parsed.headers);isDemo=demo;
+function setFile(text,name,demo=false){try{const parsed=typeof text==='string'?core.readCSV(text):text;table=parsed;map=core.autoMap(parsed.headers);isDemo=demo;
 if(!demo){
  const first=parsed.rows[0];
  $('target').value=''; $('missing').checked=false;
  $('currency').value=core.spendCurrency(parsed.headers[map.spend])||first[map.currency]||'KZT';
- $('format').value=/,\d{1,2}$/.test(first[map.spend]||'')?'comma':'dot';
- $('eventName').value=first[map.event]||parsed.headers[map.results]||t('results');
+ $('format').value=parsed.delimiter==='xlsx'?'dot':/,\d{1,2}$/.test(first[map.spend]||'')?'comma':'dot';
+ const eventCode=parsed.rows.find(row=>row[map.event])?.[map.event];
+ $('eventName').value=eventCode==='actions:onsite_conversion.messaging_conversation_started_7d'?t('messages'):eventCode||parsed.headers[map.results]||t('results');
 }
-$('filename').textContent=name+' · '+rowLabel(table.rows.length);$('error').hidden=true;buildMapping();if(!demo){$('mapping').open=['campaign','spend','impressions','clicks','results'].some(k=>map[k]<0);if(!$('options').open)$('options').showModal();$('options').scrollTop=0;}}catch(e){showError(t('invalidData')+e.message);}}
-async function loadFile(file){if(!file)return;if(file.size>20*1024*1024){showError(t('fileLarge'));return;}try{let buffer=await file.arrayBuffer();let encoding='utf-8';const b=new Uint8Array(buffer);if(b[0]===0xff&&b[1]===0xfe)encoding='utf-16le';if(b[0]===0xfe&&b[1]===0xff)encoding='utf-16be';setFile(new TextDecoder(encoding).decode(buffer),file.name);}catch(e){showError(t('invalidData')+e.message);}}
+$('filename').textContent=name+' · '+rowLabel(table.rows.length);$('error').hidden=true;buildMapping();if(!demo){$('mapping').open=['campaign','spend','impressions','results'].some(k=>map[k]<0);if(!$('options').open)$('options').showModal();$('options').scrollTop=0;}}catch(e){showError(t('invalidData')+e.message);}}
+async function loadFile(file){if(!file)return;if(file.size>20*1024*1024){showError(t('fileLarge'));return;}try{let buffer=await file.arrayBuffer();if(/\.xlsx$/i.test(file.name)){setFile(await AdsAuditXlsx.read(buffer),file.name);return;}let encoding='utf-8';const b=new Uint8Array(buffer);if(b[0]===0xff&&b[1]===0xfe)encoding='utf-16le';if(b[0]===0xfe&&b[1]===0xff)encoding='utf-16be';setFile(new TextDecoder(encoding).decode(buffer),file.name);}catch(e){showError(t('invalidData')+e.message);}}
 $('file').addEventListener('change',()=>loadFile($('file').files[0]));const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');loadFile(e.dataTransfer.files[0]);});
 $('pick').onclick=()=>{$('file').value='';$('file').click();};
 $('config').onclick=()=>$('options').showModal();
@@ -234,10 +409,10 @@ $('close').onclick=()=>$('options').close();
 $('chartChoice').onchange=()=>renderBars();
 const demoCSV="Campaign name,Amount spent (KZT),Impressions,Link clicks,Results,Currency,Result type,Reporting starts,Reporting ends\nExample A,40000,32000,640,32,KZT,Leads,2026-12-01,2026-12-07\nExample B,54000,30000,360,18,KZT,Leads,2026-12-01,2026-12-07\nExample C,30000,24000,120,0,KZT,Leads,2026-12-01,2026-12-07\nExample D,18000,12000,240,15,KZT,Leads,2026-12-01,2026-12-07\n";
 $('demo').addEventListener('click',()=>{setFile(demoCSV,'demo.csv',true);$('currency').value='KZT';$('eventName').value=lang==='ru'?'Лиды':'Leads';$('target').value='1800';$('format').value='dot';$('missing').checked=false;$('mapping').open=false;run();});
-function buildMapping(){clear($('mapFields'));for(const field of Object.keys(core.fields)){const label=el('label'), s=el('span',t(field)+(['campaign','spend','impressions','clicks','results'].includes(field)?' *':'')), select=el('select');const empty=el('option',t('noColumn'));empty.value=-1;select.append(empty);table.headers.forEach((h,i)=>{const o=el('option',h);o.value=i;select.append(o);});select.value=map[field]??-1;select.addEventListener('change',()=>{map[field]=Number(select.value);});label.append(s,select);$('mapFields').append(label);}}
+function buildMapping(){clear($('mapFields'));for(const field of Object.keys(core.fields)){const label=el('label'), s=el('span',t(field)+(['campaign','spend','impressions','results'].includes(field)?' *':'')), select=el('select');const empty=el('option',t('noColumn'));empty.value=-1;select.append(empty);table.headers.forEach((h,i)=>{const o=el('option',h);o.value=i;select.append(o);});select.value=map[field]??-1;select.addEventListener('change',()=>{map[field]=Number(select.value);});label.append(s,select);$('mapFields').append(label);}}
 function run(){try{if(!table)throw new Error(t('noFile'));let c=$('currency').value.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(c))throw new Error(t('badCurrency'));if($('target').validity.badInput)throw new Error(t('badTarget'));const target=Number($('target').value||0);if(!Number.isFinite(target)||target<0)throw new Error(t('badTarget'));audit=core.analyze(table,map,{currency:c,target,format:$('format').value,eventName:$('eventName').value.trim()||t('results'),missingAsZero:$('missing').checked});audit.demo=isDemo;$('error').hidden=true;$('promptPanel').hidden=true;$('copyStatus').textContent='';$('demo').hidden=isDemo;if($('options').open)$('options').close();render();}catch(e){showError(t('invalidData')+e.message);}}
 $('run').addEventListener('click',run);$('sort').addEventListener('change',()=>audit&&renderTable());
-function render(){if(!audit)return;$('results').hidden=false;$('dataBadge').textContent=t(audit.demo?'demoBadge':'realBadge');$('scope').textContent=[audit.eventName,audit.currency,audit.period?.map(d=>new Date(d+'T12:00:00').toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'short',year:'numeric'})).join(' – '),rowLabel(audit.rows),audit.excluded?t('excluded')+': '+audit.excluded:null].filter(Boolean).join(' · ');renderKpis();renderQuality();renderBars();renderTable();renderActions();if(!$('promptPanel').hidden)$('promptText').value=makePrompt();}
+function render(){if(!audit)return;$('results').hidden=false;$('dataBadge').textContent=t(audit.demo?'demoBadge':'realBadge');$('scope').textContent=[audit.eventName,audit.currency,audit.period?.map(d=>new Date(d+'T12:00:00').toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'short',year:'numeric'})).join(' – '),rowLabel(audit.rows),audit.excluded?t('excluded')+': '+audit.excluded:null].filter(Boolean).join(' · ');renderKpis();renderQuality();renderDelivery();renderTrend();renderBars();renderTable();renderActions();if(!$('promptPanel').hidden)$('promptText').value=makePrompt();}
 function renderKpis(){
  clear($('kpis'));
  const a=audit.total;
@@ -249,6 +424,7 @@ function renderKpis(){
   [t('cpr'),money(a.cpr),detail],
   ['CTR',a.ctr===null?t('notAvailable'):fmt(a.ctr)+'%','CPC · '+money(a.cpc)]
  ];
+ if(a.newContacts!==null)entries.push([t('newContacts'),fmt(a.newContacts),t('costNew')+' · '+money(a.costNew)]);
  entries.forEach(([label,value,note],i)=>{
   const box=el('div',undefined,'kpi');
   box.append(el('small',label),el('strong',value),el('span',note,i===2&&delta!==null?(delta>0?'high':'low'):''));
@@ -267,6 +443,7 @@ function renderKpis(){
  }
  $('summary').replaceChildren(ring,legend);
  const facts=[t('impressions')+' · '+fmt(a.impressions),t('clicks')+' · '+fmt(a.clicks),'ROAS · '+(a.roas===null?t('notAvailable'):fmt(a.roas)+'×')];
+ if(a.newContacts!==null)facts.push(t('newNote'));
  if(audit.target)facts.push(t('targetNote')+' · '+money(audit.target));
  $('facts').replaceChildren(...facts.map(v=>el('span',v)));
 }
@@ -280,6 +457,27 @@ function renderQuality(){
   $('warnings').append(item);
  }
 }
+function renderDelivery(){
+ const data=audit.byDelivery||[];$('deliveryPanel').hidden=!data.length;clear($('deliveryRows'));
+ for(const a of data.sort((a,b)=>b.spend-a.spend)){const tr=el('tr');for(const v of [t(a.delivery),fmt(a.rows),money(a.spend),fmt(a.results),money(a.cpr),fmt(a.newContacts),money(a.costNew)])tr.append(el('td',v));$('deliveryRows').append(tr);}
+ $('messagesNotice').hidden=!['Начатые переписки','Messaging conversations started'].includes(audit.eventName);
+}
+const rangeText=p=>p.map(d=>new Date(d+'T12:00:00').toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'short'})).join(' – ');
+const percent=v=>v===null||v===undefined?t('notAvailable'):(v>0?'+':'')+fmt(v,1)+'%';
+function weekRows(w){
+ const a=w.previous,b=w.current;
+ const diff=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&y>0?(x-y)/y*100:null;
+ return [[t('spend'),money(a.spend),money(b.spend),percent(w.spendDelta)],[t('results'),fmt(a.results),fmt(b.results),percent(w.resultDelta)],[t('cpr'),money(a.cpr),money(b.cpr),percent(w.costDelta)],[t('impressions'),fmt(a.impressions),fmt(b.impressions),percent(diff(b.impressions,a.impressions))],['CPM',money(a.cpm),money(b.cpm),percent(diff(b.cpm,a.cpm))],[t('newContacts'),fmt(a.newContacts),fmt(b.newContacts),percent(diff(b.newContacts,a.newContacts))],[t('costNew'),money(a.costNew),money(b.costNew),percent(diff(b.costNew,a.costNew))]];
+}
+function renderTrend(){
+ const w=audit.trend;$('trendPanel').hidden=!w;clear($('trendRows'));clear($('trendGroupRows'));if(!w)return;
+ $('prevRange').textContent=rangeText(w.previousPeriod);$('curRange').textContent=rangeText(w.currentPeriod);
+ for(const row of weekRows(w)){const tr=el('tr');for(const v of row)tr.append(el('td',v));$('trendRows').append(tr);}
+ $('trendGroupNotice').hidden=!w.objects.some(x=>x.groupedByName);
+ for(const g of w.objects.slice(0,12)){const tr=el('tr');const prior=g.previous,current=g.current;
+ const note=prior.results<5||current.results<5?t('sampleCaution'):'';
+ for(const v of [g.name,money(prior.spend),fmt(prior.results),money(prior.cpr),money(current.spend),fmt(current.results),money(current.cpr),percent(g.costDelta),note])tr.append(el('td',v));$('trendGroupRows').append(tr);}
+}
 function renderBars(){
  clear($('bars'));const key=$('chartChoice').value;
  const list=[...audit.campaigns].sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)).slice(0,10);
@@ -291,13 +489,41 @@ function renderBars(){
   row.append(name,track,el('span',key==='results'?fmt(a[key]):money(a[key]),'bar-value'));$('bars').append(row);
  }
 }
-function renderTable(){clear($('campaignRows'));const key=$('sort').value;const list=[...audit.campaigns].sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity));for(const a of list){const row=el('tr');const cells=[a.campaign,money(a.spend),fmt(a.results),money(a.cpm),a.ctr===null?t('notAvailable'):fmt(a.ctr)+'%',money(a.cpc),money(a.cpr),a.roas===null?t('notAvailable'):fmt(a.roas)+'×'];for(const value of cells){const cell=el('td',value);cell.title=String(value);row.append(cell);}const td=el('td');td.append(el('span',t(a.status),'status '+a.status));row.append(td);$('campaignRows').append(row);}}
+function renderTable(){clear($('campaignRows'));const key=$('sort').value;const list=[...audit.campaigns].sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity));for(const a of list){const row=el('tr');const cells=[a.campaign,a.delivery?t(a.delivery):t('notAvailable'),money(a.spend),fmt(a.results),money(a.cpm),a.ctr===null?t('notAvailable'):fmt(a.ctr)+'%',money(a.cpc),money(a.cpr),fmt(a.newContacts),money(a.costNew),a.roas===null?t('notAvailable'):fmt(a.roas)+'×'];for(const value of cells){const cell=el('td',value);cell.title=String(value);row.append(cell);}const td=el('td');td.append(el('span',t(a.status),'status '+a.status));row.append(td);$('campaignRows').append(row);}}
 function renderActions(){clear($('recommendations'));if(!audit.target){$('recommendations').append(el('p',t('missingTarget'),'muted'));return;}const list=audit.campaigns.filter(a=>a.status!=='observe').sort((a,b)=>Number(b.status==='review')-Number(a.status==='review'));if(!list.length){$('recommendations').append(el('p',t('noFlags'),'muted'));return;}for(const a of list){const row=el('div',undefined,'recommendation'), badge=el('span',t(a.status),'status '+a.status), coverage=el('div');coverage.append(el('b',a.campaign),el('p',t(a.status==='candidate'?'scale':a.results===0?'reviewZero':'reviewHigh')));row.append(badge,coverage);$('recommendations').append(row);}}
-function makePrompt(){const labels=['campaign','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','roas','status'];const rows=audit.campaigns.map((a,i)=>['Campaign '+(i+1),a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.roas,a.status]);const tableText=core.toCSV([labels,...rows]);return (lang==='ru'?'Выступи как профессиональный аналитик Meta Ads. Проверь данные, объясни ограничения и предложи приоритетные гипотезы по воронке и тесты с критериями. Не объявляй причины установленными без доказательств, не выдумывай данные. Не советуй изменять бюджет только по одному показателю.':'Act as a Meta Ads performance analyst. Check data limitations, prioritize funnel hypotheses and tests with success criteria. Do not invent data or assert causality without evidence. Do not suggest budget changes based on one metric alone.')+'\n\n'+JSON.stringify({currency:audit.currency,resultEvent:audit.eventName,target:audit.target,period:audit.period,excludedRows:audit.excluded,qualityWarnings:audit.warnings.map(w=>w.code)},null,2)+'\n\n'+tableText;}
+function makePrompt(){const labels=['anonymous_object','delivery','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','new_contacts_reported','cost_per_reported_new_contact','roas','status'];const rows=audit.campaigns.map((a,i)=>['Object '+(i+1),a.delivery,a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.newContacts,a.costNew,a.roas,a.status]);const tableText=core.toCSV([labels,...rows]);return (lang==='ru'?'Выступи как профессиональный аналитик Meta Ads. Проверь данные, объясни ограничения и предложи приоритетные гипотезы по воронке и тесты с критериями. Не объявляй причины установленными без доказательств, не выдумывай данные. Не советуй изменять бюджет только по одному показателю.':'Act as a Meta Ads performance analyst. Check data limitations, prioritize funnel hypotheses and tests with success criteria. Do not invent data or assert causality without evidence. Do not suggest budget changes based on one metric alone.')+'\n\n'+JSON.stringify({currency:audit.currency,resultEvent:audit.eventName,target:audit.target,period:audit.period,excludedRows:audit.excluded,qualityWarnings:audit.warnings.map(w=>w.code)},null,2)+'\n\n'+tableText;}
 $('prompt').addEventListener('click',()=>{if(!audit)return;$('promptPanel').hidden=false;$('promptText').value=makePrompt();$('promptPanel').scrollIntoView({behavior:'smooth'});});$('copyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('promptText').value);$('copyStatus').textContent=t('copied');}catch{$('promptText').select();$('copyStatus').textContent=t('manualCopy');}});
-$('download').addEventListener('click',()=>{if(!audit)return;const fields=['campaign','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','roas','status','currency','result_event','target_cost'];const rows=audit.campaigns.map(a=>[a.campaign,a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.roas,a.status,audit.currency,audit.eventName,audit.target]);const blob=new Blob(['\uFEFF'+core.toCSV([fields,...rows])],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=audit.demo?'demo-audit.csv':'meta-ads-audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('download').addEventListener('click',()=>{if(!audit)return;const fields=['object','delivery','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','new_contacts_reported','cost_per_reported_new_contact','roas','status','currency','result_event','target_cost'];const rows=audit.campaigns.map(a=>[a.campaign,a.delivery,a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.newContacts,a.costNew,a.roas,a.status,audit.currency,audit.eventName,audit.target]);const blob=new Blob(['\uFEFF'+core.toCSV([fields,...rows])],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=audit.demo?'demo-audit.csv':'meta-ads-audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function printReport(){
+ if(!audit)return;
+ const page=$('printReport');clear(page);
+ const a=audit.total, heading=el('div',undefined,'print-heading');
+ heading.append(el('b','META ADS AUDITOR'),el('h1',t('reportTitle')),el('p',($('clientName').value.trim()||t('reportScope'))+' · '+$('scope').textContent));
+ page.append(heading,el('p',t('reportSubtitle')+(audit.demo?' · '+t('demoBadge'):''),'print-confidential'));
+ const metrics=el('div',undefined,'print-kpis');
+ const pairs=[[t('spend'),money(a.spend)],[t('results'),fmt(a.results)],[t('cpr'),money(a.cpr)],[t('impressions'),fmt(a.impressions)],['CPM',money(a.cpm)],[t('newContacts'),fmt(a.newContacts)],[t('costNew'),money(a.costNew)],['ROAS',a.roas===null?t('notAvailable'):fmt(a.roas)+'×']];
+ for(const [name,value] of pairs){const box=el('div');box.append(el('span',name),el('strong',value));metrics.append(box);}
+ page.append(metrics);
+ function addTable(title,headers,data){
+  page.append(el('h2',title));
+  const table=el('table'),thead=el('thead'),h=el('tr'),body=el('tbody');
+  for(const name of headers)h.append(el('th',name));thead.append(h);
+  for(const row of data){const tr=el('tr');for(const v of row)tr.append(el('td',String(v??'')));body.append(tr);}
+  table.append(thead,body);page.append(table);
+ }
+ if(audit.trend){const w=audit.trend;addTable(t('weekReport'),[t('results'),rangeText(w.previousPeriod),rangeText(w.currentPeriod),t('delta')],weekRows(w));page.append(el('p',t('trendHint')));}
+ if(audit.byDelivery.length)addTable(t('deliverySummary'),[t('delivery'),t('rows'),t('spend'),t('results'),t('cpr'),t('newContacts')],audit.byDelivery.map(b=>[t(b.delivery),fmt(b.rows),money(b.spend),fmt(b.results),money(b.cpr),fmt(b.newContacts)]));
+ const active=audit.campaigns.filter(x=>x.delivery==='active'&&x.spend>0);
+ const list=(active.length?active:audit.campaigns.filter(x=>x.spend>0)).slice(0,8);
+ addTable(t(active.length?'activeObjects':'topObjects'),[t('campaign'),t('spend'),t('results'),t('cpr'),t('newContacts'),t('costNew'),t('status')],list.map(b=>[b.campaign,money(b.spend),fmt(b.results),money(b.cpr),fmt(b.newContacts),money(b.costNew),t(b.status==='review'?'reportReview':b.status==='candidate'?'reportCandidate':'reportObserve')]));
+ page.append(el('h2',t('reportLimits')),el('p',t('reportAdvice')),el('p',t('noSales')));
+ if(a.newContacts!==null)page.append(el('p',t('newNote')));
+ for(const w of audit.warnings){const code={currency:'currencyWarning',event:'eventWarning',revenue:'revenueWarning'}[w.code]||w.code;page.append(el('p',t(code)+(w.count?' ('+w.count+')':'')+' .'));}
+ page.append(el('p','Meta Ads Auditor v0.5.0 · '+t('rules'),'print-footer'));
+ window.print();
+}
+$('printReportButton').onclick=printReport;
 applyLanguage();
-
 $('demo').click();
 
 </script>
