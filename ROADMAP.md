@@ -2,7 +2,7 @@
 
 [English guide](README.md) · [Инструкция на русском](README.ru.md)
 
-The following milestones describe proposed work. Only the local CSV audit is available in v0.1.0.
+The following milestones describe proposed work. The audit runs in the browser. The demo and test fixtures use synthetic data.
 
 ## v0.1.0 · Local audit / Локальный аудит
 
@@ -12,11 +12,19 @@ The following milestones describe proposed work. Only the local CSV audit is ava
 
 В первой версии можно проверить отчёт, увидеть предупреждения и сохранить расчёты. Передача данных в ИИ выполняется пользователем вручную.
 
-## Next · Import accuracy / Точность импорта
+## v0.2.0 · Campaign overview / Обзор кампаний
 
-- [ ] Add synthetic Russian and English fixtures for common export layouts and test comma decimals.
-- [ ] Show which rows were excluded and let users review possible duplicates.
-- [ ] Check the currency in the spend header against the selected currency.
+- [x] Compare spend, result volume and unit cost on a single chart.
+- [x] Reset the demo target on import and show the spend share flagged for review.
+- [x] List excluded record numbers grouped by reason.
+
+Приложение показывает вымышленные данные до первой загрузки. При импорте проверяется валюта в заголовке расхода.
+
+## Import accuracy / Точность импорта
+
+- [x] Add synthetic Russian and English fixtures for common export layouts and test comma decimals.
+- [ ] Let users restore individual duplicate rows after review.
+- [x] Check the currency in the spend header against the selected currency.
 - [ ] Verify the demo, upload and download flows on desktop and mobile browsers.
 
 Критерий готовности для каждого тестового отчёта состоит в том, что расход и результат совпадают с контрольной суммой, а каждую исключённую строку можно найти.

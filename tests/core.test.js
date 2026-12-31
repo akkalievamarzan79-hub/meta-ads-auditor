@@ -25,4 +25,15 @@ const mixedCurrency=structuredClone(table);mixedCurrency.rows[1][5]='USD';assert
 const dup=structuredClone(table);dup.rows.push(dup.rows[0]);assert.equal(analyze(dup,autoMap(dup.headers),{currency:'KZT'}).total.spend,142000);
 const zero=readCSV('Campaign,Spend,Impressions,Link clicks,Results\nX,0,0,0,0');assert.equal(analyze(zero,autoMap(zero.headers)).total.ctr,null);
 assert.equal(toCSV([['=2+2',-10]]),"'=2+2,-10");
+
+const ru=readCSV('Название кампании;Затраченная сумма (USD);Показы;Клики по ссылке;Результаты;Выручка\nВидео;14,50;1000;20;5;29,00\nИтого;14,50;1000;20;5;29,00');
+const check=analyze(ru,autoMap(ru.headers),{currency:'USD',format:'comma'});
+assert.equal(check.total.cpr,2.9);
+assert.equal(check.total.roas,2);
+assert.deepEqual(check.excludedRows,[[3,'total']]);
+assert.throws(()=>analyze(ru,autoMap(ru.headers),{currency:'KZT',format:'comma'}),/differs/);
+const blank=readCSV('Campaign,Spend,Impressions,Link clicks,Results\nA,5,500,50,5\nB,6,300,4,');
+assert.equal(analyze(blank,autoMap(blank.headers),{target:2}).campaigns[0].status,'observe');
+assert.equal(analyze(blank,autoMap(blank.headers),{missingAsZero:true}).total.spend,11);
+assert.equal(analyze(blank,autoMap(blank.headers),{}).total.spend,5);
 console.log('All core tests passed.');

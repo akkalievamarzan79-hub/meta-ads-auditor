@@ -9,7 +9,7 @@
     campaign: ['campaign name','campaign','название кампании','кампания','название рекламной кампании'],
     spend: ['amount spent','spend','расход','затраченная сумма','потрачено','сумма затрат','сумма расходов'],
     impressions: ['impressions','показы'],
-    clicks: ['link clicks','сlicks (link)','клики по ссылке','клики по ссылкам','переходы по ссылке'],
+    clicks: ['link clicks','clicks (link)','клики по ссылке','клики по ссылкам','переходы по ссылке'],
     results: ['results','leads','website leads','результаты','лиды','лиды на сайте','потенциальные клиенты'],
     revenue: ['purchase conversion value','website purchases conversion value','conversion value','revenue','ценность конверсии покупок','ценность конверсий покупок','выручка'],
     currency: ['currency','account currency','валюта','валюта аккаунта'],
@@ -63,12 +63,15 @@
       if(!/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(s))return NaN;
       s=s.replace(/,/g,'');
     }
-    return Number(s);
+    return Number.isFinite(Number(s)) ? Number(s) : NaN;
   }
   const ratio=(n,d,f=1)=>n!==null&&d!==null&&d>0?n/d*f:null;
   function metrics(a) {
     return {...a,cpm:ratio(a.spend,a.impressions,1000),ctr:ratio(a.clicks,a.impressions,100),cpc:ratio(a.spend,a.clicks),
       cpr:ratio(a.spend,a.results),cvr:ratio(a.results,a.clicks,100),roas:ratio(a.revenue,a.spend)};
+  }
+  function spendCurrency(header) {
+    return String(header || '').match(/\(([A-Za-z]{3})\)\s*$/)?.[1]?.toUpperCase() || '';
   }
   function analyze(table,map,opts={}) {
     const {format='dot',target=0,currency='USD',eventName='Leads',missingAsZero=false}=opts;
@@ -77,13 +80,16 @@
     }
     const selected=Object.values(map).filter(i=>Number.isInteger(i)&&i>=0);if(new Set(selected).size!==selected.length)throw new Error('A column cannot be mapped twice.');
     const a=[], warnings=[], seen=new Set(), currencies=new Set(), events=new Set(), dates=[];
+    const headerCurrency=spendCurrency(table.headers[map.spend]);
+    if(headerCurrency)currencies.add(headerCurrency);
+    const excludedRows=[];
     let duplicates=0, invalid=0, missing=0, totals=0;
     for(const [index,row] of table.rows.entries()){
       const get=(k)=>map[k]>=0?row[map[k]]:null;
       const campaign=String(get('campaign')??'').trim();
-      if(!campaign||/^(total|grand total|итого|всего|итог|summary|total results|общий итог)$/i.test(campaign)){totals++;continue;}
+      if(!campaign||/^(total|grand total|итого|всего|итог|summary|total results|общий итог)$/i.test(campaign)){totals++;excludedRows.push([index+2,'total']);continue;}
       const fingerprint=JSON.stringify(row);
-      if(seen.has(fingerprint)){duplicates++;continue;}seen.add(fingerprint);
+      if(seen.has(fingerprint)){duplicates++;excludedRows.push([index+2,'duplicate']);continue;}seen.add(fingerprint);
       const record={campaign,spend:0,impressions:0,clicks:0,results:0,revenue:null};
       let bad=false;
       for(const key of ['spend','impressions','clicks','results','revenue']){
@@ -93,7 +99,7 @@
         if(n===null){if(key==='results'&&missingAsZero){record[key]=0;continue;}if(key==='revenue'){record[key]=null;continue;}missing++;bad=true;break;}
         record[key]=n;
       }
-      if(bad){invalid++;continue;}
+      if(bad){invalid++;excludedRows.push([index+2,'invalid']);continue;}
       const cur=String(get('currency')??'').trim().toUpperCase();if(cur)currencies.add(cur);
       const event=normalize(get('event'));if(event)events.add(event);
       for(const name of ['date','endDate']){const date=String(get(name)??'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(date))dates.push(date);}
@@ -117,14 +123,14 @@
       const m=metrics(x);let status='observe';
       if(target>0&&m.spend>=target*2&&m.results===0)status='review';
       else if(target>0&&m.results>=3&&m.cpr>target*1.25)status='review';
-      else if(target>0&&m.results>=5&&m.cpr!==null&&m.cpr<=target)status='candidate';
+      else if(!invalid&&target>0&&m.results>=5&&m.cpr!==null&&m.cpr<=target)status='candidate';
       return {campaign,...m,status};
     }).sort((x,y)=>y.spend-x.spend);
-    return {total,campaigns,warnings,rows:a.length,excluded:table.rows.length-a.length,currency,eventName,period:dates.length?[dates.sort()[0],dates.at(-1)]:null,target};
+    return {total,campaigns,warnings,excludedRows,rows:a.length,excluded:table.rows.length-a.length,currency,eventName,period:dates.length?[dates.sort()[0],dates.at(-1)]:null,target};
   }
   function toCSV(rows) {
     // Neutralize formula-like text; numbers remain numeric.
     return rows.map(row=>row.map(v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
   }
-  return {fields,readCSV,parseCSV,autoMap,parseNum,metrics,analyze,toCSV};
+  return {spendCurrency,fields,readCSV,parseCSV,autoMap,parseNum,metrics,analyze,toCSV};
 });
