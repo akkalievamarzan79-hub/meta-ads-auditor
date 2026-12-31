@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV exports.">
+<title>Meta Ads Auditor | Local advertising audit</title>
+<style>
+:root{--bg:#f5f6f9;--paper:#fff;--ink:#1a2335;--muted:#61708a;--line:#e1e6ee;--accent:#3d50cf;--accent2:#edf0ff;--warning:#915914;--red:#ac3641;--green:#14664d;--radius:15px}*{box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}button,input,select,textarea{font:inherit}button{cursor:pointer;font-weight:650;border-radius:9px;padding:10px 13px;transition:.15s}button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9ba8ff;outline-offset:2px}.top{height:76px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1440px)/2 + 26px));gap:12px}.brand,.top-right,.actions,.panel-title,.report-title{display:flex;align-items:center;gap:12px}.brand b{font-size:16px;letter-spacing:-.25px;display:block}.brand small{display:block;color:var(--muted);font-size:11px}.mark{background:var(--accent);color:white;border-radius:12px;height:42px;width:42px;display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-1px}.privacy{font-size:12px;color:var(--green);font-weight:600}.secondary{background:white;border:1px solid var(--line);color:var(--ink)}.primary{border:0;background:var(--accent);color:white;width:100%;margin-top:14px}main{max-width:1440px;margin:auto;padding:28px 26px}.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:8px 0 25px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.6px;margin:0 0 6px}.intro h1{font-size:clamp(25px,3vw,36px);line-height:1.18;letter-spacing:-1.2px;margin:0 0 10px}.intro p:last-child{color:var(--muted);margin:0;max-width:720px}.workspace{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}.panel h2,.panel h3,.report-title h2{margin:0 0 12px;font-size:17px;letter-spacing:-.35px}.settings h2{font-size:17px}.drop{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;border:1.5px dashed #b1bceb;border-radius:12px;background:#f7f8ff;padding:20px 12px;text-align:center;cursor:pointer}.drop:hover,.drop.over{background:var(--accent2)}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid #9ba8ff}.drop small{font-size:11px;color:var(--muted)}.upload-icon{background:#e5e8fd;color:var(--accent);width:38px;height:38px;display:grid;place-items:center;border-radius:10px;font-size:23px;font-weight:600}.muted{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.notice{background:#f7f8fa;color:#64718a;border-radius:8px;padding:10px;font-size:11px;margin:12px 0 16px}.controls{display:grid;gap:13px}label>span:first-child{display:block;font-weight:600;font-size:12px;margin-bottom:5px}input:not([type=checkbox]):not([type=file]),select,textarea{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:9px;width:100%;min-width:0}textarea{resize:vertical}.check{display:flex;align-items:start;gap:7px;font-size:11px;color:var(--muted)}.check input{margin-top:4px}.check span{font-size:11px}.error{color:var(--red);border:1px solid #f3cbd1;padding:9px;border-radius:8px;font-size:12px}details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650;font-size:13px}#mapFields{display:grid;gap:8px;margin-top:12px}.empty{padding:65px 25px;text-align:center;min-height:320px;display:grid;place-content:center}.empty h2{margin:12px 0 4px}.empty p{margin:0;color:var(--muted)}.empty-icon{margin:auto;color:#7e8ee0;font-size:36px;background:#eef1ff;border-radius:17px;width:67px;height:67px;display:grid;place-items:center}.report-title{justify-content:space-between;align-items:flex-start;margin-bottom:14px}.report-title h2{font-size:22px;margin:5px 0 0}.report-title p{margin:2px 0}.pill{display:inline-block;background:var(--accent2);color:var(--accent);font-weight:700;font-size:11px;padding:4px 8px;border-radius:5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.kpi{display:flex;flex-direction:column;justify-content:space-between;background:white;border:1px solid var(--line);padding:14px;border-radius:13px;min-height:100px;overflow:hidden}.kpi small{color:var(--muted);font-weight:600;font-size:11px}.kpi strong{font-size:clamp(17px,2vw,25px);font-variant-numeric:tabular-nums;letter-spacing:-.7px;overflow-wrap:anywhere}.kpi span{font-size:11px;color:var(--muted)}.kpi .above{color:var(--red)}.kpi .below{color:var(--green)}.panel-title{justify-content:space-between;margin-bottom:12px}.panel-title h3{margin:0}.panel-title small{color:var(--muted)}.panel-title select{font-size:12px}.quality{background:#fffbf4;border-color:#f0e4cc}.quality h3{color:var(--warning)}.quality ul{margin:0;padding-left:19px;font-size:12px;color:#795521}.bar-row{display:grid;grid-template-columns:minmax(75px,155px) 1fr minmax(70px,auto);align-items:center;gap:12px;margin:14px 0}.bar-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.bar-track{background:#edf0f5;height:14px;border-radius:5px;overflow:hidden}.bar-fill{height:100%;background:var(--accent);border-radius:5px}.bar-value{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:12px}thead{background:#f4f6f9;color:var(--muted)}th,td{padding:12px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}td:first-child{max-width:185px;overflow:hidden;text-overflow:ellipsis;font-weight:600}.status{display:inline-block;padding:4px 7px;border-radius:6px;font-weight:650;font-size:10px}.candidate{background:#e9f6ef;color:#22634e}.review{background:#ffeaec;color:#973642}.observe{background:#eef1f5;color:#536078}.recommendation{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:flex-start}.recommendation:last-child{border:0}.recommendation b{display:block;font-size:13px}.recommendation p{margin:3px 0 0;color:var(--muted);font-size:12px}.note{background:#f5f6fa;border-radius:8px;padding:10px;margin-bottom:0}.sr{position:absolute;height:1px;width:1px;clip:rect(0,0,0,0);overflow:hidden}footer{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px;padding:6px 0 15px}[hidden]{display:none!important}@media(max-width:950px){.workspace{grid-template-columns:255px minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-title{flex-wrap:wrap}}@media(max-width:720px){main{padding:17px 12px}.top{padding:0 12px;height:64px}.privacy{display:none}.workspace{display:flex;flex-direction:column}.settings,.content{width:100%}.intro{align-items:start;flex-direction:column;gap:12px}.intro h1{font-size:29px}.settings{margin-bottom:0}.actions{flex-wrap:wrap}.panel{padding:15px}.bar-row{grid-template-columns:minmax(65px,110px) 1fr auto}.kpi{min-height:84px}.kpi strong{font-size:20px}footer{flex-wrap:wrap}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">MA</span><div><b>Meta Ads Auditor</b><small data-i="subtitle">Локальный аудит рекламы</small></div></div><div class="top-right"><span class="privacy" data-i="privacy">● Данные остаются на устройстве</span><button id="lang" class="secondary" aria-label="Switch language">EN</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow" data-i="tool">АНАЛИЗ КАМПАНИЙ</p><h1 data-i="heading">Где реклама теряет эффективность?</h1><p data-i="intro">Загрузите отчёт Meta Ads и получите диагностику затрат, кликов и целевых результатов.</p></div><button id="demo" class="secondary" data-i="demo">Открыть демо</button></section>
+<div class="workspace">
+<aside class="panel settings">
+<h2 data-i="data">Источник данных</h2>
+<label class="drop" id="drop" for="file"><span class="upload-icon">↑</span><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" id="file"></label>
+<p id="filename" class="muted"></p><p class="notice" data-i="exportNote">Экспортируйте один уровень данных без итоговых строк: кампании, группы объявлений или объявления. Не смешивайте валюты, события и пересекающиеся периоды.</p>
+<div class="controls"><label><span data-i="currency">Валюта</span><input id="currency" value="KZT" maxlength="3" pattern="[A-Za-z]{3}" placeholder="KZT"></label>
+<label><span data-i="eventName">Целевой результат</span><input id="eventName" value="Лиды" maxlength="40"></label>
+<label><span data-i="target">Целевая стоимость результата</span><input id="target" type="number" min="0" step="any" value="1800"></label>
+<label><span data-i="format">Формат чисел</span><select id="format"><option value="dot">1,234.56</option><option value="comma">1 234,56</option></select></label>
+<label class="check"><input type="checkbox" id="missing"><span data-i="blankZero">Считать пустой результат нулём (только если это подтверждено)</span></label></div>
+<details id="mapping"><summary data-i="mapping">Сопоставление столбцов</summary><div id="mapFields"></div></details>
+<button id="run" class="primary" data-i="run">Рассчитать аудит</button>
+<p id="error" role="alert" class="error" hidden></p>
+</aside>
+<section class="content" aria-live="polite">
+<div id="empty" class="panel empty"><div class="empty-icon">▥</div><h2 data-i="empty">Загрузите данные для анализа</h2><p data-i="emptyDesc">Можно начать с демонстрационного отчёта. Он содержит вымышленные данные.</p></div>
+<div id="results" hidden>
+<div class="report-title"><div><span id="dataBadge" class="pill"></span><h2 data-i="overview">Сводка эффективности</h2><p id="scope" class="muted"></p></div><div class="actions"><button class="secondary" id="download" data-i="download">CSV отчёт</button><button class="secondary" id="prompt" data-i="prompt">Промпт для ИИ</button></div></div>
+<div id="kpis" class="kpis"></div>
+<div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
+<section class="panel chart-panel"><div class="panel-title"><h3 data-i="spendChart">Расход по кампаниям</h3><small id="chartMeta"></small></div><div id="bars"></div></section>
+<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Кампания</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
+<section class="panel"><h3 data-i="actions">План проверки</h3><div id="recommendations"></div><p class="muted note" data-i="rules">Рекомендации основаны на прозрачных правилах, а не на модели ИИ. Не изменяйте бюджеты без проверки периода, атрибуции, качества лидов и этапа обучения.</p></section>
+<section class="panel" id="promptPanel" hidden><div class="panel-title"><h3 data-i="promptTitle">Промпт для анализа в ChatGPT</h3><button id="copyPrompt" class="secondary" data-i="copy">Копировать</button></div><p class="muted" data-i="promptPrivacy">Названия кампаний заменены номерами. Отправка в ИИ только вручную; инструмент не передаёт данные автоматически.</p><textarea id="promptText" rows="12" readonly></textarea><p id="copyStatus" class="muted" role="status"></p></section>
+</div></section>
+</div>
+<footer><span>Meta Ads Auditor · v0.1.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
+</main>
+<script>
+/* Pure, dependency-free calculations. MIT. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.AdsAudit = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const fields = {
+    campaign: ['campaign name','campaign','название кампании','кампания','название рекламной кампании'],
+    spend: ['amount spent','spend','расход','затраченная сумма','потрачено','сумма затрат','сумма расходов'],
+    impressions: ['impressions','показы'],
+    clicks: ['link clicks','сlicks (link)','клики по ссылке','клики по ссылкам','переходы по ссылке'],
+    results: ['results','leads','website leads','результаты','лиды','лиды на сайте','потенциальные клиенты'],
+    revenue: ['purchase conversion value','website purchases conversion value','conversion value','revenue','ценность конверсии покупок','ценность конверсий покупок','выручка'],
+    currency: ['currency','account currency','валюта','валюта аккаунта'],
+    event: ['result type','result indicator','тип результата','показатель результата'],
+    date: ['reporting starts','date','day','начало отчетного периода','начало отчетности','дата','день'],
+    endDate: ['reporting ends','конец отчетного периода','конец отчетности']
+  };
+  function normalize(s) { return String(s ?? '').toLowerCase().replace(/\uFEFF/g,'').replace(/ё/g,'е').trim().replace(/\s+/g,' '); }
+  function parseCSV(text, delimiter) {
+    text = String(text).replace(/^\uFEFF/,'');
+    const rows = []; let row = [], value = '', quoted = false;
+    for (let i=0; i<text.length; i++) {
+      const c=text[i];
+      if (quoted) {
+        if(c==='"' && text[i+1]==='"'){value+='"';i++;}
+        else if(c==='"') quoted=false;
+        else value+=c;
+      } else if(c==='"' && value==='') quoted=true;
+      else if(c===delimiter){row.push(value);value='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);if(row.some(v=>v.trim()))rows.push(row);row=[];value='';}
+      else value+=c;
+    }
+    if(quoted)throw new Error('Unclosed quoted CSV field');
+    row.push(value);if(row.some(v=>v.trim()))rows.push(row);
+    return rows;
+  }
+  function readCSV(text) {
+    let best=null; for (const delimiter of [',',';','\t']) {
+      let rows;try{rows=parseCSV(text,delimiter);}catch{continue;}
+      if(rows.length<2 || rows[0].length<2)continue;
+      const width=rows[0].length, consistency=rows.slice(1,31).filter(r=>r.length===width).length/Math.min(30,rows.length-1);
+      const score=width*consistency; if(!best||score>best.score)best={rows,delimiter,score};
+    }
+    if(!best)throw new Error('Could not detect CSV delimiter or no data rows found.');
+    const headers=best.rows[0].map(x=>x.trim());
+    if(headers.some(x=>!x)||new Set(headers.map(normalize)).size!==headers.length)throw new Error('Empty or duplicate column headers.');
+    if(best.rows.slice(1).some(r=>r.length!==headers.length))throw new Error('Inconsistent number of columns; check the CSV delimiter and quoted fields.');
+    return {headers,rows:best.rows.slice(1),delimiter:best.delimiter};
+  }
+  function autoMap(headers) {
+    return Object.fromEntries(Object.entries(fields).map(([key,aliases])=>[key,headers.findIndex(h=>aliases.some(a=>normalize(h)===normalize(a)) || (key==='spend' && /^(amount spent|spend|затраченная сумма|потрачено|расход)\s*\([a-z]{3}\)$/i.test(h.trim()))) ]));
+  }
+  function parseNum(value, format='dot') {
+    const v = String(value??'').trim();
+    if(!v || ['-','—','–','n/a','н/д','null'].includes(normalize(v)))return null;
+    let s=v.replace(/[\s\u00a0\u202f]/g,'');
+    if(format==='comma') {
+      if(!/^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(s))return NaN;
+      s=s.replace(/\./g,'').replace(',','.');
+    } else {
+      if(!/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(s))return NaN;
+      s=s.replace(/,/g,'');
+    }
+    return Number(s);
+  }
+  const ratio=(n,d,f=1)=>n!==null&&d!==null&&d>0?n/d*f:null;
+  function metrics(a) {
+    return {...a,cpm:ratio(a.spend,a.impressions,1000),ctr:ratio(a.clicks,a.impressions,100),cpc:ratio(a.spend,a.clicks),
+      cpr:ratio(a.spend,a.results),cvr:ratio(a.results,a.clicks,100),roas:ratio(a.revenue,a.spend)};
+  }
+  function analyze(table,map,opts={}) {
+    const {format='dot',target=0,currency='USD',eventName='Leads',missingAsZero=false}=opts;
+    for(const f of ['campaign','spend','impressions','clicks','results']) {
+      if(!Number.isInteger(map[f])||map[f]<0||map[f]>=table.headers.length)throw new Error('Required column not mapped: '+f);
+    }
+    const selected=Object.values(map).filter(i=>Number.isInteger(i)&&i>=0);if(new Set(selected).size!==selected.length)throw new Error('A column cannot be mapped twice.');
+    const a=[], warnings=[], seen=new Set(), currencies=new Set(), events=new Set(), dates=[];
+    let duplicates=0, invalid=0, missing=0, totals=0;
+    for(const [index,row] of table.rows.entries()){
+      const get=(k)=>map[k]>=0?row[map[k]]:null;
+      const campaign=String(get('campaign')??'').trim();
+      if(!campaign||/^(total|grand total|итого|всего|итог|summary|total results|общий итог)$/i.test(campaign)){totals++;continue;}
+      const fingerprint=JSON.stringify(row);
+      if(seen.has(fingerprint)){duplicates++;continue;}seen.add(fingerprint);
+      const record={campaign,spend:0,impressions:0,clicks:0,results:0,revenue:null};
+      let bad=false;
+      for(const key of ['spend','impressions','clicks','results','revenue']){
+        if(key==='revenue'&&!(map.revenue>=0))continue;
+        const n=parseNum(get(key),format);
+        if(Number.isNaN(n)||n<0){bad=true;break;}
+        if(n===null){if(key==='results'&&missingAsZero){record[key]=0;continue;}if(key==='revenue'){record[key]=null;continue;}missing++;bad=true;break;}
+        record[key]=n;
+      }
+      if(bad){invalid++;continue;}
+      const cur=String(get('currency')??'').trim().toUpperCase();if(cur)currencies.add(cur);
+      const event=normalize(get('event'));if(event)events.add(event);
+      for(const name of ['date','endDate']){const date=String(get(name)??'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(date))dates.push(date);}
+      a.push(record);
+    }
+    if(currencies.size>1)throw new Error('Mixed currencies; export one currency per report.');
+    if(events.size>1)throw new Error('Mixed result types; export one event type per report.');
+    if(currencies.size===1 && !currencies.has(currency.toUpperCase()))throw new Error('Selected currency differs from CSV currency: '+[...currencies][0]);
+    if(!a.length)throw new Error('No valid data rows. Check mapping, number format and missing values.');
+    if(duplicates)warnings.push({code:'duplicate',count:duplicates});
+    if(invalid)warnings.push({code:'invalid',count:invalid});
+    if(totals)warnings.push({code:'total',count:totals});
+    if(!currencies.size)warnings.push({code:'currency'});
+    if(!events.size)warnings.push({code:'event'});
+    if(map.revenue>=0&&a.some(r=>r.revenue===null))warnings.push({code:'revenue'});
+    const blank=()=>({spend:0,impressions:0,clicks:0,results:0,revenue:map.revenue>=0?0:null,rows:0});
+    function add(dest,r){for(const k of ['spend','impressions','clicks','results'])dest[k]+=r[k];dest.revenue=dest.revenue===null||r.revenue===null?null:dest.revenue+r.revenue;dest.rows++;}
+    const sum=blank(), groups=new Map();
+    for(const r of a){add(sum,r);if(!groups.has(r.campaign))groups.set(r.campaign,blank());add(groups.get(r.campaign),r);}
+    const total=metrics(sum);const campaigns=[...groups].map(([campaign,x])=>{
+      const m=metrics(x);let status='observe';
+      if(target>0&&m.spend>=target*2&&m.results===0)status='review';
+      else if(target>0&&m.results>=3&&m.cpr>target*1.25)status='review';
+      else if(target>0&&m.results>=5&&m.cpr!==null&&m.cpr<=target)status='candidate';
+      return {campaign,...m,status};
+    }).sort((x,y)=>y.spend-x.spend);
+    return {total,campaigns,warnings,rows:a.length,excluded:table.rows.length-a.length,currency,eventName,period:dates.length?[dates.sort()[0],dates.at(-1)]:null,target};
+  }
+  function toCSV(rows) {
+    // Neutralize formula-like text; numbers remain numeric.
+    return rows.map(row=>row.map(v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
+  }
+  return {fields,readCSV,parseCSV,autoMap,parseNum,metrics,analyze,toCSV};
+});
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), core=window.AdsAudit;
+const tr={
+ru:{subtitle:'Локальный аудит рекламы',privacy:'● Данные остаются на устройстве',tool:'АНАЛИЗ КАМПАНИЙ',heading:'Где реклама теряет эффективность?',intro:'Загрузите отчёт Meta Ads и получите диагностику затрат, кликов и целевых результатов.',demo:'Открыть демо',data:'Источник данных',upload:'Загрузить CSV',drop:'Выберите файл или перетащите сюда',exportNote:'Экспортируйте один уровень данных без итоговых строк: кампании, группы объявлений или объявления. Не смешивайте валюты, события и пересекающиеся периоды.',currency:'Валюта',eventName:'Целевой результат',target:'Целевая стоимость результата',format:'Формат чисел',blankZero:'Считать пустой результат нулём (только если это подтверждено)',mapping:'Сопоставление столбцов',run:'Рассчитать аудит',empty:'Загрузите данные для анализа',emptyDesc:'Можно начать с демонстрационного отчёта. Он содержит вымышленные данные.',overview:'Сводка эффективности',download:'CSV отчёт',prompt:'Промпт для ИИ',quality:'Проверка качества данных',spendChart:'Расход по кампаниям',campaigns:'Кампании',sort:'Сортировка',sortSpend:'По расходу',sortCpr:'По стоимости результата',sortResults:'По результатам',campaign:'Кампания',spend:'Расход',impressions:'Показы',clicks:'Клики по ссылке',results:'Результаты',revenue:'Выручка (атрибутированная)',event:'Тип результата',date:'Начало периода',endDate:'Конец периода',cpr:'Цена результата',status:'Статус',actions:'План проверки',rules:'Рекомендации основаны на прозрачных правилах, а не на модели ИИ. Не изменяйте бюджеты без проверки периода, атрибуции, качества лидов и этапа обучения.',promptTitle:'Промпт для анализа в ChatGPT',promptPrivacy:'Названия кампаний заменены номерами. Отправка в ИИ только вручную; инструмент не передаёт данные автоматически.',copy:'Копировать',affiliation:'Независимый проект. Не связан с Meta или OpenAI.',noColumn:'Не сопоставлено',demoBadge:'ДЕМО · ВЫМЫШЛЕННЫЕ ДАННЫЕ',realBadge:'ЗАГРУЖЕННЫЙ ОТЧЁТ',rows:'строк',excluded:'исключено',targetNote:'Цель',review:'Проверить',candidate:'Кандидат на масштабирование',observe:'Наблюдать',more:'Показаны 10 крупнейших по расходу',noFile:'Сначала загрузите CSV или откройте демо.',fileLarge:'Максимальный размер файла 20 МБ.',badCurrency:'Введите трёхбуквенный код валюты (KZT, USD, EUR).',badTarget:'Целевая стоимость должна быть числом от 0.',invalidData:'Не удалось рассчитать: ',copied:'Скопировано.',manualCopy:'Выделите текст и скопируйте вручную.',notAvailable:'н/д',missingTarget:'Не задана стоимость результата: установите целевой KPI для оценки.',noFlags:'Сейчас нет кампаний, соответствующих порогам правил. Продолжайте наблюдать.',reviewZero:'Расход ≥ 2 целевых стоимостей при нуле результатов. Проверьте трекинг, посадочную страницу, оффер и качество трафика.',reviewHigh:'Получено минимум 3 результата, стоимость более чем на 25% выше целевой. Проверьте CTR, CPC, конверсию и качество лидов.',scale:'Минимум 5 результатов при стоимости не выше целевой. Проверьте устойчивость, качество и прибыльность перед масштабированием.',duplicate:'Точные дубли строк исключены. Проверьте, не были ли это отдельные законные строки.',invalid:'Строки с некорректными или отсутствующими обязательными числами исключены. Сводка неполная.',total:'Строки без названия кампании или с итоговой меткой исключены.',currencyWarning:'Валюта не подтверждена столбцом отчёта; используется выбранная вручную.',eventWarning:'Тип результата не подтверждён столбцом отчёта; убедитесь, что событие одинаково.',revenueWarning:'Выручка отсутствует в части строк; ROAS соответствующих агрегатов не рассчитан.'},
+en:{subtitle:'Local advertising audit',privacy:'● Data stays on this device',tool:'CAMPAIGN ANALYSIS',heading:'Where is advertising losing efficiency?',intro:'Upload a Meta Ads report to diagnose spend, clicks and business results.',demo:'Open demo',data:'Data source',upload:'Upload CSV',drop:'Choose a file or drop it here',exportNote:'Export one reporting level, without totals: campaigns, ad sets, or ads. Do not mix currencies, result types or overlapping periods.',currency:'Currency',eventName:'Result event',target:'Target cost per result',format:'Number format',blankZero:'Treat blank results as zero (only when verified)',mapping:'Column mapping',run:'Run audit',empty:'Upload data to get started',emptyDesc:'Try the demo report first. It contains fictional data.',overview:'Performance overview',download:'CSV report',prompt:'AI prompt',quality:'Data quality checks',spendChart:'Campaign spend',campaigns:'Campaigns',sort:'Sort',sortSpend:'By spend',sortCpr:'By cost per result',sortResults:'By results',campaign:'Campaign',spend:'Spend',impressions:'Impressions',clicks:'Link clicks',results:'Results',revenue:'Attributed revenue',event:'Result type',date:'Start date',endDate:'End date',cpr:'Cost per result',status:'Status',actions:'Review plan',rules:'Recommendations use transparent rules, not an AI model. Check time period, attribution, lead quality and learning status before changing budgets.',promptTitle:'Prompt for analysis in ChatGPT',promptPrivacy:'Campaign names are replaced with IDs. Share with AI manually; the tool never transmits data automatically.',copy:'Copy',affiliation:'Independent project. Not affiliated with Meta or OpenAI.',noColumn:'Unmapped',demoBadge:'DEMO · FICTIONAL DATA',realBadge:'IMPORTED REPORT',rows:'rows',excluded:'excluded',targetNote:'Target',review:'Review',candidate:'Scale candidate',observe:'Observe',more:'Top 10 campaigns by spend',noFile:'Upload CSV or open the demo first.',fileLarge:'Maximum file size is 20 MB.',badCurrency:'Enter a 3-letter currency code (KZT, USD, EUR).',badTarget:'Target must be a number ≥ 0.',invalidData:'Unable to calculate: ',copied:'Copied.',manualCopy:'Select the text and copy it manually.',notAvailable:'n/a',missingTarget:'Set a target cost per result to enable rule-based evaluation.',noFlags:'No campaigns meet the review or scale rules. Continue monitoring.',reviewZero:'Spend ≥ 2× target with zero results. Check tracking, landing page, offer and traffic quality.',reviewHigh:'At least 3 results, with cost more than 25% above target. Check CTR, CPC, conversion and lead quality.',scale:'At least 5 results with cost at or below target. Check stability, quality and profitability before scaling.',duplicate:'Exact duplicate rows excluded. Verify they were not legitimate distinct rows.',invalid:'Rows with invalid or missing required numbers were excluded; totals are incomplete.',total:'Blank or summary campaign rows excluded.',currencyWarning:'Currency not verified from CSV; manual selection is used.',eventWarning:'Result type not verified from CSV; check that all rows use the same event.',revenueWarning:'Revenue missing for some rows; affected aggregate ROAS is unavailable.'}
+};
+let lang='ru',table=null,map={},audit=null,isDemo=false;
+const t=k=>tr[lang][k]??k;
+const fmt=(n,d=2)=>n===null||n===undefined?t('notAvailable'):Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:d}).format(n);
+const money=n=>n===null||n===undefined?t('notAvailable'):fmt(n,2)+' '+audit.currency;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function clear(node){node.replaceChildren();}
+function showError(msg){$('error').textContent=msg;$('error').hidden=false;}
+function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('lang').textContent=lang==='ru'?'EN':'RU';if(table)buildMapping();if(audit)render();}
+$('lang').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';applyLanguage();});
+function setFile(text,name,demo=false){try{const parsed=core.readCSV(text);table=parsed;map=core.autoMap(parsed.headers);isDemo=demo;audit=null;$('results').hidden=true;$('empty').hidden=false;$('filename').textContent=name+' · '+table.rows.length+' '+t('rows');$('error').hidden=true;buildMapping();if(!demo)$('mapping').open=true;}catch(e){showError(t('invalidData')+e.message);}}
+async function loadFile(file){if(!file)return;if(file.size>20*1024*1024){showError(t('fileLarge'));return;}try{let buffer=await file.arrayBuffer();let encoding='utf-8';const b=new Uint8Array(buffer);if(b[0]===0xff&&b[1]===0xfe)encoding='utf-16le';if(b[0]===0xfe&&b[1]===0xff)encoding='utf-16be';setFile(new TextDecoder(encoding).decode(buffer),file.name);}catch(e){showError(t('invalidData')+e.message);}}
+$('file').addEventListener('change',()=>loadFile($('file').files[0]));const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');loadFile(e.dataTransfer.files[0]);});
+const demoCSV="Campaign name,Amount spent (KZT),Impressions,Link clicks,Results,Currency,Result type,Reporting starts,Reporting ends\nExample A,40000,32000,640,32,KZT,Leads,2026-12-01,2026-12-07\nExample B,54000,30000,360,18,KZT,Leads,2026-12-01,2026-12-07\nExample C,30000,24000,120,0,KZT,Leads,2026-12-01,2026-12-07\nExample D,18000,12000,240,15,KZT,Leads,2026-12-01,2026-12-07\n";
+$('demo').addEventListener('click',()=>{setFile(demoCSV,'demo.csv',true);$('currency').value='KZT';$('eventName').value=lang==='ru'?'Лиды':'Leads';$('target').value='1800';$('format').value='dot';$('missing').checked=false;$('mapping').open=false;run();});
+function buildMapping(){clear($('mapFields'));for(const field of Object.keys(core.fields)){const label=el('label'), s=el('span',t(field)+(['campaign','spend','impressions','clicks','results'].includes(field)?' *':'')), select=el('select');const empty=el('option',t('noColumn'));empty.value=-1;select.append(empty);table.headers.forEach((h,i)=>{const o=el('option',h);o.value=i;select.append(o);});select.value=map[field]??-1;select.addEventListener('change',()=>{map[field]=Number(select.value);});label.append(s,select);$('mapFields').append(label);}}
+function run(){try{if(!table)throw new Error(t('noFile'));let c=$('currency').value.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(c))throw new Error(t('badCurrency'));const target=Number($('target').value||0);if(!Number.isFinite(target)||target<0)throw new Error(t('badTarget'));audit=core.analyze(table,map,{currency:c,target,format:$('format').value,eventName:$('eventName').value.trim()||t('results'),missingAsZero:$('missing').checked});$('error').hidden=true;render();}catch(e){audit=null;$('results').hidden=true;$('empty').hidden=false;showError(t('invalidData')+e.message);}}
+$('run').addEventListener('click',run);$('sort').addEventListener('change',()=>audit&&renderTable());
+function render(){if(!audit)return;$('empty').hidden=true;$('results').hidden=false;$('dataBadge').textContent=t(isDemo?'demoBadge':'realBadge');$('scope').textContent=[audit.eventName,audit.currency,audit.period?.join(' / '),audit.rows+' '+t('rows'),audit.excluded?t('excluded')+': '+audit.excluded:null].filter(Boolean).join(' · ');renderKpis();renderQuality();renderBars();renderTable();renderActions();if(!$('promptPanel').hidden)$('promptText').value=makePrompt();}
+function renderKpis(){clear($('kpis'));const a=audit.total;const targetNote=audit.target?t('targetNote')+': '+money(audit.target):'';const rows=[[t('spend'),money(a.spend)],[t('results'),fmt(a.results),audit.eventName],[t('cpr'),money(a.cpr),targetNote],[t('impressions'),fmt(a.impressions,0)],['CTR',a.ctr===null?t('notAvailable'):fmt(a.ctr)+'%'],['CPC',money(a.cpc)],['CPM',money(a.cpm)],['ROAS',a.roas===null?t('notAvailable'):fmt(a.roas)+'×']];for(let i=0;i<rows.length;i++){const [label,value,note]=rows[i];const box=el('div',undefined,'kpi');box.append(el('small',label),el('strong',value));if(note){const cl=i===2&&a.cpr!==null&&audit.target?(a.cpr>audit.target?'above':'below'):'';box.append(el('span',note,cl));}$('kpis').append(box);}}
+function renderQuality(){clear($('warnings'));$('quality').hidden=!audit.warnings.length;for(const w of audit.warnings){const key={currency:'currencyWarning',event:'eventWarning',revenue:'revenueWarning'}[w.code]||w.code;const text=t(key)+(w.count?' ('+w.count+')':'');$('warnings').append(el('li',text));}}
+function renderBars(){clear($('bars'));const list=audit.campaigns.slice(0,10),max=Math.max(...list.map(a=>a.spend),1);$('chartMeta').textContent=audit.campaigns.length>10?t('more'):'';for(const a of list){const row=el('div',undefined,'bar-row'),name=el('span',a.campaign,'bar-name'),track=el('div',undefined,'bar-track'),fill=el('div',undefined,'bar-fill');name.title=a.campaign;fill.style.width=(a.spend/max*100)+'%';track.append(fill);row.append(name,track,el('span',money(a.spend),'bar-value'));$('bars').append(row);}}
+function renderTable(){clear($('campaignRows'));const key=$('sort').value;const list=[...audit.campaigns].sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity));for(const a of list){const row=el('tr');const cells=[a.campaign,money(a.spend),fmt(a.results),money(a.cpm),a.ctr===null?t('notAvailable'):fmt(a.ctr)+'%',money(a.cpc),money(a.cpr),a.roas===null?t('notAvailable'):fmt(a.roas)+'×'];for(const value of cells){const cell=el('td',value);cell.title=String(value);row.append(cell);}const td=el('td');td.append(el('span',t(a.status),'status '+a.status));row.append(td);$('campaignRows').append(row);}}
+function renderActions(){clear($('recommendations'));if(!audit.target){$('recommendations').append(el('p',t('missingTarget'),'muted'));return;}const list=audit.campaigns.filter(a=>a.status!=='observe');if(!list.length){$('recommendations').append(el('p',t('noFlags'),'muted'));return;}for(const a of list){const row=el('div',undefined,'recommendation'), badge=el('span',t(a.status),'status '+a.status), coverage=el('div');coverage.append(el('b',a.campaign),el('p',t(a.status==='candidate'?'scale':a.results===0?'reviewZero':'reviewHigh')));row.append(badge,coverage);$('recommendations').append(row);}}
+function makePrompt(){const labels=['campaign','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','roas','status'];const rows=audit.campaigns.map((a,i)=>['Campaign '+(i+1),a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.roas,a.status]);const tableText=core.toCSV([labels,...rows]);return (lang==='ru'?'Выступи как профессиональный аналитик Meta Ads. Проверь данные, объясни ограничения и предложи приоритетные гипотезы по воронке и тесты с критериями. Не объявляй причины установленными без доказательств, не выдумывай данные. Не советуй изменять бюджет только по одному показателю.':'Act as a Meta Ads performance analyst. Check data limitations, prioritize funnel hypotheses and tests with success criteria. Do not invent data or assert causality without evidence. Do not suggest budget changes based on one metric alone.')+'\n\n'+JSON.stringify({currency:audit.currency,resultEvent:audit.eventName,target:audit.target,period:audit.period,excludedRows:audit.excluded,qualityWarnings:audit.warnings.map(w=>w.code)},null,2)+'\n\n'+tableText;}
+$('prompt').addEventListener('click',()=>{if(!audit)return;$('promptPanel').hidden=false;$('promptText').value=makePrompt();$('promptPanel').scrollIntoView({behavior:'smooth'});});$('copyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('promptText').value);$('copyStatus').textContent=t('copied');}catch{$('promptText').select();$('copyStatus').textContent=t('manualCopy');}});
+$('download').addEventListener('click',()=>{if(!audit)return;const fields=['campaign','spend','impressions','link_clicks','results','cpm','ctr_percent','cpc','cost_per_result','roas','status','currency','result_event','target_cost'];const rows=audit.campaigns.map(a=>[a.campaign,a.spend,a.impressions,a.clicks,a.results,a.cpm,a.ctr,a.cpc,a.cpr,a.roas,a.status,audit.currency,audit.eventName,audit.target]);const blob=new Blob(['\uFEFF'+core.toCSV([fields,...rows])],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='meta-ads-audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+applyLanguage();
+
+</script>
+</body></html>

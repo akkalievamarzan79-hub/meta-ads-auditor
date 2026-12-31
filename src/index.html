@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Local, privacy-first audit dashboard for Meta Ads CSV exports.">
+<title>Meta Ads Auditor | Local advertising audit</title>
+<style>
+/* CSS */
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">MA</span><div><b>Meta Ads Auditor</b><small data-i="subtitle">Локальный аудит рекламы</small></div></div><div class="top-right"><span class="privacy" data-i="privacy">● Данные остаются на устройстве</span><button id="lang" class="secondary" aria-label="Switch language">EN</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow" data-i="tool">АНАЛИЗ КАМПАНИЙ</p><h1 data-i="heading">Где реклама теряет эффективность?</h1><p data-i="intro">Загрузите отчёт Meta Ads и получите диагностику затрат, кликов и целевых результатов.</p></div><button id="demo" class="secondary" data-i="demo">Открыть демо</button></section>
+<div class="workspace">
+<aside class="panel settings">
+<h2 data-i="data">Источник данных</h2>
+<label class="drop" id="drop" for="file"><span class="upload-icon">↑</span><b data-i="upload">Загрузить CSV</b><small data-i="drop">Выберите файл или перетащите сюда</small><input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" id="file"></label>
+<p id="filename" class="muted"></p><p class="notice" data-i="exportNote">Экспортируйте один уровень данных без итоговых строк: кампании, группы объявлений или объявления. Не смешивайте валюты, события и пересекающиеся периоды.</p>
+<div class="controls"><label><span data-i="currency">Валюта</span><input id="currency" value="KZT" maxlength="3" pattern="[A-Za-z]{3}" placeholder="KZT"></label>
+<label><span data-i="eventName">Целевой результат</span><input id="eventName" value="Лиды" maxlength="40"></label>
+<label><span data-i="target">Целевая стоимость результата</span><input id="target" type="number" min="0" step="any" value="1800"></label>
+<label><span data-i="format">Формат чисел</span><select id="format"><option value="dot">1,234.56</option><option value="comma">1 234,56</option></select></label>
+<label class="check"><input type="checkbox" id="missing"><span data-i="blankZero">Считать пустой результат нулём (только если это подтверждено)</span></label></div>
+<details id="mapping"><summary data-i="mapping">Сопоставление столбцов</summary><div id="mapFields"></div></details>
+<button id="run" class="primary" data-i="run">Рассчитать аудит</button>
+<p id="error" role="alert" class="error" hidden></p>
+</aside>
+<section class="content" aria-live="polite">
+<div id="empty" class="panel empty"><div class="empty-icon">▥</div><h2 data-i="empty">Загрузите данные для анализа</h2><p data-i="emptyDesc">Можно начать с демонстрационного отчёта. Он содержит вымышленные данные.</p></div>
+<div id="results" hidden>
+<div class="report-title"><div><span id="dataBadge" class="pill"></span><h2 data-i="overview">Сводка эффективности</h2><p id="scope" class="muted"></p></div><div class="actions"><button class="secondary" id="download" data-i="download">CSV отчёт</button><button class="secondary" id="prompt" data-i="prompt">Промпт для ИИ</button></div></div>
+<div id="kpis" class="kpis"></div>
+<div id="quality" class="panel quality" hidden><h3 data-i="quality">Проверка качества данных</h3><ul id="warnings"></ul></div>
+<section class="panel chart-panel"><div class="panel-title"><h3 data-i="spendChart">Расход по кампаниям</h3><small id="chartMeta"></small></div><div id="bars"></div></section>
+<section class="panel table-panel"><div class="panel-title"><h3 data-i="campaigns">Кампании</h3><label><span class="sr" data-i="sort">Сортировка</span><select id="sort"><option value="spend" data-i="sortSpend">По расходу</option><option value="cpr" data-i="sortCpr">По стоимости результата</option><option value="results" data-i="sortResults">По результатам</option></select></label></div><div class="scroll"><table><thead><tr><th data-i="campaign">Кампания</th><th data-i="spend">Расход</th><th data-i="results">Результаты</th><th>CPM</th><th>CTR</th><th>CPC</th><th data-i="cpr">Цена результата</th><th>ROAS</th><th data-i="status">Статус</th></tr></thead><tbody id="campaignRows"></tbody></table></div></section>
+<section class="panel"><h3 data-i="actions">План проверки</h3><div id="recommendations"></div><p class="muted note" data-i="rules">Рекомендации основаны на прозрачных правилах, а не на модели ИИ. Не изменяйте бюджеты без проверки периода, атрибуции, качества лидов и этапа обучения.</p></section>
+<section class="panel" id="promptPanel" hidden><div class="panel-title"><h3 data-i="promptTitle">Промпт для анализа в ChatGPT</h3><button id="copyPrompt" class="secondary" data-i="copy">Копировать</button></div><p class="muted" data-i="promptPrivacy">Названия кампаний заменены номерами. Отправка в ИИ только вручную; инструмент не передаёт данные автоматически.</p><textarea id="promptText" rows="12" readonly></textarea><p id="copyStatus" class="muted" role="status"></p></section>
+</div></section>
+</div>
+<footer><span>Meta Ads Auditor · v0.1.0</span><span data-i="affiliation">Независимый проект. Не связан с Meta или OpenAI.</span></footer>
+</main>
+<script>
+/* CORE */
+</script>
+<script>
+/* APP */
+</script>
+</body></html>
